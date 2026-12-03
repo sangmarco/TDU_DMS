@@ -60,7 +60,7 @@ QLKTX.sln
 - [x] Tạo .NET 8 Solution với Clean Architecture
 - [x] Cấu hình PostgreSQL + EF Core + Migrations - *migration `InitialCreate` đã tạo; `database update` chưa chạy*
 - [x] Implement AuthModule (JWT, Refresh Token, RBAC)
-- [ ] Setup CI/CD (GitHub Actions) - *workflow tạo xong, chưa push lên GitHub để chạy thật*
+- [x] Setup CI/CD (GitHub Actions) - *đã chạy thật sau khi push lên GitHub: run `47061935994` pass toàn bộ (build + unit test, Docker build/push, deploy placeholder)*
 - [ ] Dockerize ứng dụng - *Dockerfile OK, image build OK; `docker compose config` hợp lệ; chạy container vẫn bị chặn bởi lỗi ảo hóa Windows (xem mục Final QA)*
 
 ### Checklist chi tiết
@@ -90,7 +90,7 @@ QLKTX.sln
 - [x] Workflow: Build & Test trên PR (`.github/workflows/ci-cd.yml`)
 - [ ] Workflow: Deploy staging trên merge main - *cần config secrets + server đích*
 - [ ] SonarCloud / Code coverage - *chưa config (CI đã upload coverage artifact lên Codecov nếu có token)*
-- [x] Docker image build & push to GHCR - *workflow defined*
+- [x] Docker image build & push to GHCR - *`docker-build-api`/`docker-build-admin` pass trên runner, image đã push lên ghcr.io*
 
 #### 1.5 Docker
 - [x] `Dockerfile.api` - Multi-stage build
@@ -607,7 +607,8 @@ chore: update dependencies
 - ✅ Migration: `20261201161139_InitialCreate` + `20261201173446_AddUniqueIndexes` + `20261203021540_AddRegistrationUniqueIndex` + `20261203022521_FixRegistrationForeignKeys` (đã apply trên PostgreSQL local)
 - ✅ Unit tests Auth: **12/12 pass** (`tests/QLKTX.UnitTests`, EF InMemory)
 - ✅ **Runtime verified (2026-12-02)**: `database update` trên PostgreSQL 19 local (cổng 55432) OK; chạy thật API (`:5024`) + Admin MVC (`:5140`)
-- ⏳ **Chưa chạy**: Docker compose, CI/CD pipeline (máy dev chưa có Docker)
+- ✅ **CI/CD**: GitHub Actions chạy pass trên `sangmarco/TDU_DMS` (run `47061935994`), image push GHCR
+- ⏳ **Chưa chạy**: Docker compose runtime trên máy dev (lỗi ảo hóa Windows, xem mục Final QA)
 
 #### 🔧 Sprint 1 Fix Pass (2026-12-01 - Pass 2)
 
@@ -702,11 +703,11 @@ npm run build        # tsc --noEmit + vite build (dist/)
    - Verify khi chạy compose: Admin `localhost:3000`, API `localhost:5000/health`, Hangfire `localhost:5000/hangfire`, Nginx `https://localhost` (cần `-k` với cert tự ký)
    - Lưu ý: compose chạy `ASPNETCORE_ENVIRONMENT=Production` nên Swagger đang tắt; bật Swagger cả Production hoặc override env khi cần
 
-5. **CI/CD Pipeline Validation** - ⏳ cần push lên GitHub
-   - Push code lên GitHub
-   - Verify GitHub Actions workflow chạy pass: Build, Test, Docker build
-   - Check Docker images pushed to GHCR
-   - Workflow đã cập nhật: SDK `10.0.x` + `DOTNET_ROLL_FORWARD=LatestMajor` (vì `QLKTX.slnx` cần SDK >= 9), test project `tests/QLKTX.UnitTests` đã có trong solution
+5. **CI/CD Pipeline Validation** - ✅ đã chạy thật trên GitHub
+   - Đã push repo `sangmarco/TDU_DMS` (nhánh `main`)
+   - Run `47061935994` **pass toàn bộ**: `build-and-test` (build + unit test), `docker-build-api`, `docker-build-admin`, `deploy-staging`/`deploy-production` (hiện là placeholder `echo`, chưa deploy thật)
+   - Docker images đã push lên `ghcr.io/sangmarco/tdu_dms/{api,admin}` (tag `main`, `latest`, sha)
+   - Lần chạy đầu fail ở bước Setup .NET do `cache: true` thiếu `packages.lock.json` → đã bỏ cache và nâng `checkout@v5`/`setup-dotnet@v5
 
 6. **Documentation Updates** - ✅ README + DEVELOPMENT.md + `docs/api/auth-endpoints.md` (endpoint auth, JWT claims, error codes, env config)
 
