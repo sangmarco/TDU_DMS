@@ -1,0 +1,263 @@
+@model BillingListViewModel
+@{
+    ViewData["Title"] = "Hóa đơn & Thanh toán";
+    var invoices = Model.Invoices;
+    var stats = Model.Statistics;
+
+    string BadgeClass(InvoiceDto invoice) => invoice.Status switch
+    {
+        InvoiceStatus.Paid => "bg-success",
+        InvoiceStatus.Partial => "bg-info text-dark",
+        InvoiceStatus.Overdue => "bg-danger",
+        InvoiceStatus.Cancelled => "bg-secondary",
+        _ => "bg-warning text-dark"
+    };
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-cash-stack"></i> Hóa đơn & Thanh toán</h1>
+        <span class="text-muted">Tổng cộng @invoices.TotalCount hóa đơn</span>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#overdueModal">
+            <i class="bi bi-clock-history"></i> Cập nhật quá hạn
+        </button>
+        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#generateModal">
+            <i class="bi bi-calendar-plus"></i> Phát hành tháng
+        </button>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tạo hóa đơn</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tổng phát hành</div>
+                <div class="fs-4 fw-semibold">@stats.TotalBilled.ToString("N0") đ</div>
+                <div class="small text-muted">@stats.TotalInvoices hóa đơn</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Đã thu</div>
+                <div class="fs-4 fw-semibold text-success">@stats.TotalCollected.ToString("N0") đ</div>
+                <div class="small text-muted">@stats.PaidCount hóa đơn đã thanh toán</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Còn phải thu</div>
+                <div class="fs-4 fw-semibold text-warning">@stats.TotalOutstanding.ToString("N0") đ</div>
+                <div class="small text-muted">@(stats.UnpaidCount + stats.PartialCount) hóa đơn chưa thu đủ</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Quá hạn</div>
+                <div class="fs-4 fw-semibold text-danger">@stats.OverdueAmount.ToString("N0") đ</div>
+                <div class="small text-muted">@stats.OverdueCount hóa đơn quá hạn</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <input type="hidden" asp-for="Filter.PageSize" value="15" />
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Tháng</label>
+                <input asp-for="Filter.BillingMonth" type="month" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Loại hóa đơn</label>
+                <select asp-for="Filter.InvoiceTypeId"
+                        asp-items="new SelectList(Model.Types, nameof(InvoiceTypeDto.Id), nameof(InvoiceTypeDto.Name))"
+                        class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Trạng thái</label>
+                <select asp-for="Filter.Status" asp-items="Html.GetEnumSelectList<InvoiceStatus>()" class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <input asp-for="Filter.Search" class="form-control" placeholder="Mã hóa đơn, sinh viên, phòng..." />
+            </div>
+            <div class="col-md-2 d-flex align-items-center">
+                <div class="form-check mt-3">
+                    <input asp-for="Filter.OverdueOnly" class="form-check-input" />
+                    <label asp-for="Filter.OverdueOnly" class="form-check-label small">Chỉ quá hạn</label>
+                </div>
+            </div>
+            <div class="col-md-1 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã hóa đơn</th>
+                    <th>Sinh viên</th>
+                    <th>Phòng</th>
+                    <th>Loại / Tháng</th>
+                    <th class="text-end">Số tiền</th>
+                    <th class="text-end">Đã thu</th>
+                    <th>Hạn</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (invoices.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">Không có hóa đơn nào phù hợp</td>
+                    </tr>
+                }
+                @foreach (var item in invoices.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.InvoiceCode</td>
+                        <td>
+                            <div class="fw-semibold">@item.StudentName</div>
+                            <div class="small text-muted">@item.StudentCode</div>
+                        </td>
+                        <td>
+                            @if (item.RoomNumber != null)
+                            {
+                                <div>@item.RoomNumber</div>
+                                <div class="small text-muted">@item.AreaName</div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="small">
+                            <div>@item.InvoiceTypeName</div>
+                            <div class="text-muted">@item.BillingMonth</div>
+                        </td>
+                        <td class="text-end">@item.Amount.ToString("N0") đ</td>
+                        <td class="text-end">@item.PaidAmount.ToString("N0") đ</td>
+                        <td class="small @(item.IsOverdue ? "text-danger fw-semibold" : "")">
+                            @item.DueDate.ToLocalTime().ToString("dd/MM/yyyy")
+                        </td>
+                        <td><span class="badge @BadgeClass(item)">@item.Status.ToDisplayName()</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Chi tiết"><i class="bi bi-eye"></i></a>
+                                <a asp-action="DownloadReceipt" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Phiếu thu PDF"><i class="bi bi-file-earmark-pdf"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (invoices.TotalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Trang @invoices.Page / @invoices.TotalPages</span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(invoices.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(invoices.Page - 1)"
+                           asp-route-pageSize="15"
+                           asp-route-billingMonth="@Model.Filter.BillingMonth"
+                           asp-route-invoiceTypeId="@Model.Filter.InvoiceTypeId"
+                           asp-route-status="@Model.Filter.Status"
+                           asp-route-overdueOnly="@Model.Filter.OverdueOnly"
+                           asp-route-search="@Model.Filter.Search">Trước</a>
+                    </li>
+                    <li class="page-item @(invoices.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(invoices.Page + 1)"
+                           asp-route-pageSize="15"
+                           asp-route-billingMonth="@Model.Filter.BillingMonth"
+                           asp-route-invoiceTypeId="@Model.Filter.InvoiceTypeId"
+                           asp-route-status="@Model.Filter.Status"
+                           asp-route-overdueOnly="@Model.Filter.OverdueOnly"
+                           asp-route-search="@Model.Filter.Search">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="generateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post" asp-action="GenerateMonthly" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h5 class="modal-title">Phát hành hóa đơn tháng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small">
+                    Hệ thống tạo hóa đơn tiền phòng và các phí cố định cho mọi hợp đồng đang hiệu lực,
+                    đồng thời tạo hóa đơn điện/nước chờ ghi chỉ số. Hóa đơn đã tồn tại sẽ được bỏ qua.
+                </p>
+                <label class="form-label">Tháng hóa đơn</label>
+                <input type="month" name="billingMonth" class="form-control" value="@DateTime.Today.ToString("yyyy-MM")" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-plus"></i> Phát hành</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="overdueModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form method="post" asp-action="MarkOverdue" class="modal-content">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật trạng thái quá hạn</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Chuyển các hóa đơn chưa thu đủ tiền và đã quá hạn thanh toán sang trạng thái
+                <strong>Quá hạn</strong>. Bạn có chắc chắn?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-danger">Cập nhật</button>
+            </div>
+        </form>
+    </div>
+</div>

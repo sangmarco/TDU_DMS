@@ -1,0 +1,12 @@
+@model QLKTX.Application.Rooms.DTOs.RoomTypeRequest
+@{
+    ViewData["Title"] = "Thêm loại phòng";
+}
+
+<h1 class="mb-4"><i class="bi bi-plus-circle"></i> Thêm loại phòng</h1>
+
+<partial name="_RoomTypeForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

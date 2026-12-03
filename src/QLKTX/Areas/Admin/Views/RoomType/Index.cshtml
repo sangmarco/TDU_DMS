@@ -1,0 +1,251 @@
+@model QLKTX.Data.DTOs.PagedResult<QLKTX.Data.DTOs.RoomTypeDto>
+@{
+    ViewData["Title"] = "Quản lý loại phòng";
+    ViewData["Breadcrumb"] = new List<(string, string)> { ("Admin", "/Admin"), ("Loại phòng", "") };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-grid-3x3-gap-fill me-2"></i>Loại phòng</h1>
+    <a href="@Url.Action("Create")" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Thêm mới
+    </a>
+</div>
+
+<!-- Alerts -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Search & Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label visually-hidden">Tìm kiếm</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" id="search" name="search" placeholder="Tìm mã, tên..." value="@ViewBag.Search">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="isActive" id="isActive">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="true" @(ViewBag.IsActive == true ? "selected" : "")>Đang hoạt động</option>
+                    <option value="false" @(ViewBag.IsActive == false ? "selected" : "")>Ngừng hoạt động</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="pageSize" id="pageSize" onchange="this.form.submit()">
+                    <option value="10" @(Model.PageSize == 10 ? "selected" : "")>10 / trang</option>
+                    <option value="20" @(Model.PageSize == 20 ? "selected" : "")>20 / trang</option>
+                    <option value="50" @(Model.PageSize == 50 ? "selected" : "")>50 / trang</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-funnel me-1"></i>Lọc
+                </button>
+                <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-lg me-1"></i>Xóa lọc
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+    <div class="card-body p-0">
+        @if (Model.Items.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0" id="roomTypeTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col" style="width: 50px;">#</th>
+                            <th scope="col" data-sort="code" class="@GetSortClass("code")">
+                                <a href="@GetSortUrl("code")" class="text-decoration-none text-dark">
+                                    Mã <i class="bi @GetSortIcon("code") ms-1"></i>
+                                </a>
+                            </th>
+                            <th scope="col" data-sort="name" class="@GetSortClass("name")">
+                                <a href="@GetSortUrl("name")" class="text-decoration-none text-dark">
+                                    Tên <i class="bi @GetSortIcon("name") ms-1"></i>
+                                </a>
+                            </th>
+                            <th scope="col" data-sort="capacity" class="@GetSortClass("capacity") text-center">
+                                <a href="@GetSortUrl("capacity")" class="text-decoration-none text-dark">
+                                    Sức chứa <i class="bi @GetSortIcon("capacity") ms-1"></i>
+                                </a>
+                            </th>
+                            <th scope="col" data-sort="baseprice" class="@GetSortClass("baseprice") text-end">
+                                <a href="@GetSortUrl("baseprice")" class="text-decoration-none text-dark">
+                                    Giá cơ bản <i class="bi @GetSortIcon("baseprice") ms-1"></i>
+                                </a>
+                            </th>
+                            <th scope="col" style="width: 120px;">Số phòng</th>
+                            <th scope="col" data-sort="isactive" class="@GetSortClass("createdat")">
+                                <a href="@GetSortUrl("createdat")" class="text-decoration-none text-dark">
+                                    Trạng thái <i class="bi @GetSortIcon("createdat") ms-1"></i>
+                                </a>
+                            </th>
+                            <th scope="col" style="width: 150px;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>@((Model.Page - 1) * Model.PageSize + Model.Items.ToList().IndexOf(item) + 1)</td>
+                                <td><code class="bg-light px-2 py-1 rounded">@item.Code</code></td>
+                                <td>@item.Name</td>
+                                <td class="text-center">
+                                    <span class="badge bg-info text-dark">@item.Capacity người</span>
+                                </td>
+                                <td class="text-end fw-medium">@item.BasePrice.ToString("N0")đ</td>
+                                <td>
+                                    <div class="d-flex gap-1">
+                                        <span class="badge bg-primary">@item.RoomCount</span>
+                                        <span class="badge bg-success">@item.OccupiedCount</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (item.IsActive)
+                                    {
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Ngừng</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a href="@Url.Action("Details", new { id = item.Id })" class="btn btn-outline-primary" title="Xem chi tiết" data-bs-toggle="tooltip">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="@Url.Action("Edit", new { id = item.Id })" class="btn btn-outline-secondary" title="Chỉnh sửa" data-bs-toggle="tooltip">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-outline-danger" title="Xóa" data-bs-toggle="tooltip"
+                                                onclick="confirmDelete(@item.Id, '@item.Code')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="px-3 py-3" aria-label="Phân trang">
+                    <ul class="pagination pagination-sm justify-content-center mb-0">
+                        @if (Model.HasPrevious)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@GetPageUrl(Model.Page - 1)" aria-label="Trước">&laquo;</a>
+                            </li>
+                        }
+                        @for (int i = Math.Max(1, Model.Page - 2); i <= Math.Min(Model.TotalPages, Model.Page + 2); i++)
+                        {
+                            <li class="page-item @(i == Model.Page ? "active" : "")">
+                                <a class="page-link" href="@GetPageUrl(i)">@i</a>
+                            </li>
+                        }
+                        @if (Model.HasNext)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="@GetPageUrl(Model.Page + 1)" aria-label="Tiếp">&raquo;</a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-inbox display-1 text-muted"></i>
+                <h4 class="mt-3 text-muted">Chưa có loại phòng nào</h4>
+                <p class="text-muted">Nhấn "Thêm mới" để tạo loại phòng đầu tiên</p>
+                <a href="@Url.Action("Create")" class="btn btn-primary mt-2">
+                    <i class="bi bi-plus-lg me-1"></i>Tạo loại phòng
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Confirm delete
+        function confirmDelete(id, code) {
+            if (confirm(`Bạn có chắc chắn muốn xóa loại phòng "${code}"? Hành động này không thể hoàn tác.`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '@Url.Action("Delete")/' + id;
+                form.innerHTML = '<input name="__RequestVerificationToken" type="hidden" value="' + document.querySelector('input[name="__RequestVerificationToken"]').value + '" />';
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Sortable headers
+        document.querySelectorAll('#roomTypeTable th[data-sort] a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = this.href;
+            });
+        });
+    </script>
+}
+
+@functions {
+    private string GetSortUrl(string column)
+    {
+        var sortBy = ViewBag.SortBy as string ?? "sortorder";
+        var sortDesc = ViewBag.SortDesc as bool? ?? false;
+        var newSortDesc = sortBy == column ? !sortDesc : false;
+        return Url.Action("Index", new { page = 1, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive, sortBy = column, sortDesc = newSortDesc });
+    }
+
+    private string GetSortClass(string column)
+    {
+        var sortBy = ViewBag.SortBy as string ?? "sortorder";
+        return sortBy == column ? "sorted" : "";
+    }
+
+    private string GetSortIcon(string column)
+    {
+        var sortBy = ViewBag.SortBy as string ?? "sortorder";
+        var sortDesc = ViewBag.SortDesc as bool? ?? false;
+        if (sortBy != column) return "bi-arrow-down-up";
+        return sortDesc ? "bi-arrow-down" : "bi-arrow-up";
+    }
+
+    private string GetPageUrl(int page)
+    {
+        return Url.Action("Index", new { page, pageSize = Model.PageSize, search = ViewBag.Search, isActive = ViewBag.IsActive, sortBy = ViewBag.SortBy, sortDesc = ViewBag.SortDesc });
+    }
+}

@@ -1,0 +1,116 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: qlktx-postgres
+    environment:
+      POSTGRES_DB: qlktx
+      POSTGRES_USER: qlktx
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-qlktx123}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qlktx -d qlktx"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - qlktx-network
+
+  # API Service
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: qlktx-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=qlktx;Username=qlktx;Password=${DB_PASSWORD:-qlktx123}
+      Jwt__Issuer: QLKTX
+      Jwt__Audience: QLKTX-Users
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-your-super-secret-signing-key-at-least-32-characters-long-for-hmac-sha256}
+      Jwt__AccessTokenExpiryMinutes: 15
+      Jwt__RefreshTokenExpiryDays: 7
+      Frontend__AdminUrl: ${ADMIN_URL:-http://localhost:3000}
+      Frontend__StudentUrl: ${STUDENT_URL:-http://localhost:3001}
+      RateLimiting__GlobalPermitLimit: ${RATE_LIMIT_GLOBAL:-100}
+      RateLimiting__AuthPermitLimit: ${RATE_LIMIT_AUTH:-5}
+      VNPAY__TmnCode: ${VNPAY_TMN_CODE}
+      VNPAY__HashSecret: ${VNPAY_HASH_SECRET}
+      VNPAY__BaseUrl: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+      VNPAY__ReturnUrl: ${STUDENT_URL:-http://localhost:3001}/payment/vnpay-return
+      MoMo__PartnerCode: ${MOMO_PARTNER_CODE}
+      MoMo__AccessKey: ${MOMO_ACCESS_KEY}
+      MoMo__SecretKey: ${MOMO_SECRET_KEY}
+      MoMo__Endpoint: https://test-payment.momo.vn/v2/gateway/api/create
+      MoMo__ReturnUrl: ${STUDENT_URL:-http://localhost:3001}/payment/momo-return
+      MoMo__NotifyUrl: http://api:8080/api/billing/momo/callback
+    ports:
+      - "5000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - qlktx-network
+
+  # Admin MVC
+  admin:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.admin
+    container_name: qlktx-admin
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=qlktx;Username=qlktx;Password=${DB_PASSWORD:-qlktx123}
+      Jwt__Issuer: QLKTX
+      Jwt__Audience: QLKTX-Users
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-your-super-secret-signing-key-at-least-32-characters-long-for-hmac-sha256}
+      Jwt__AccessTokenExpiryMinutes: 15
+      Jwt__RefreshTokenExpiryDays: 7
+      # Seed admin lần đầu (để trống = không seed). Chỉ đặt ở Admin để tránh race khi API cũng khởi động.
+      Seed__AdminUserName: ${SEED_ADMIN_USERNAME:-admin}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-admin@qlktx.local}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+      RateLimiting__AuthPermitLimit: ${RATE_LIMIT_AUTH:-5}
+      # Local compose chạy HTTP (không TLS) nên cookie không được đánh dấu Secure.
+      # Production thật (sau TLS/nginx) bỏ biến này để dùng Always.
+      Auth__CookieSecurePolicy: SameAsRequest
+    ports:
+      - "3000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - qlktx-network
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: qlktx-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - api
+      - admin
+    restart: unless-stopped
+    networks:
+      - qlktx-network
+
+volumes:
+  postgres_data:
+
+networks:
+  qlktx-network:
+    driver: bridge

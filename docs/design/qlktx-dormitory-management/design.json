@@ -1,0 +1,387 @@
+{
+  "version": 2,
+  "slug": "qlktx-dormitory-management",
+  "title": "QLKTX - Hệ thống Quản lý Ký túc xá",
+  "mode": "greenfield",
+  "status": "draft",
+  "createdAt": "2026-12-01T10:00:00Z",
+  "updatedAt": "2026-12-01T10:00:00Z",
+  "context": {
+    "observed": {
+      "commit": "initial",
+      "uncommittedChanges": true
+    },
+    "requirements": {
+      "functionalScope": [
+        "User management (Admin, BQL, Sinh viên) với RBAC",
+        "Quản lý khu, phòng, loại phòng",
+        "Đăng ký ở KTX theo kỳ",
+        "Hợp đồng thuê phòng",
+        "Hóa đơn & thanh toán (VNPAY, MoMo, QR Bank)",
+        "Bảo trì & sửa chữa",
+        "Thông báo real-time (SignalR)",
+        "Báo cáo: doanh thu, tỷ lấp đầy, công nợ"
+      ],
+      "excludedScope": [
+        "Mobile app (Phase 2)",
+        "Multi-campus sharding",
+        "Advanced BI/OLAP",
+        "Chat giữa SV-BQL"
+      ],
+      "nonFunctionalTargets": {
+        "scale": {
+          "students": 3000,
+          "rooms": 500,
+          "areas": 2,
+          "peakConcurrentUsers": 500
+        },
+        "performance": {
+          "avgReadQps": 17,
+          "peakReadQps": 50,
+          "avgWriteQps": 4,
+          "peakWriteQps": 20,
+          "p95LatencyMs": 200
+        },
+        "availability": {
+          "target": "99.5%",
+          "rpo": "0",
+          "rtoMinutes": 5
+        },
+        "storage": {
+          "initialGb": 1,
+          "growthGbPerYear": 0.2
+        }
+      },
+      "workloadShape": {
+        "burstFactor": 3,
+        "skew": "moderate (registration period)",
+        "hotKeys": ["current registration period", "current invoices"],
+        "fanOut": "low (SignalR notifications)"
+      },
+      "teamConstraints": {
+        "teamSize": 3,
+        "techStack": ".NET 8, EF Core, PostgreSQL, React, Docker",
+        "timelineMonths": 4
+      },
+      "topCharacteristics": ["correctness", "operability", "cost"],
+      "assumptions": [
+        "Single VM deployment sufficient for 3+ years",
+        "PostgreSQL on same VM (Docker) acceptable",
+        "Payment gateway callbacks reliable",
+        "SignalR in-memory sufficient for 500 connections",
+        "No regulatory requirement for multi-region"
+      ]
+    }
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "User",
+        "identity": "Id (PK), UserName (UK), Email (UK)",
+        "invariants": ["Unique username/email", "Role ∈ {Admin, BQL_KTX, SinhVien}", "StudentCode required for SinhVien"],
+        "orderingAuthority": "AuthService",
+        "conflictResolution": "LWW on profile, optimistic concurrency on role change",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Soft delete (IsDeleted), hard delete after 7 years (GDPR)"
+      },
+      {
+        "name": "Area",
+        "identity": "Id (PK), Code (UK)",
+        "invariants": ["Code unique (A, B, C...)", "SortOrder for display"],
+        "orderingAuthority": "RoomService",
+        "conflictResolution": "LWW",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Soft delete only"
+      },
+      {
+        "name": "RoomType",
+        "identity": "Id (PK), Code (UK)",
+        "invariants": ["Capacity > 0", "BasePrice ≥ 0", "Code ∈ {SINGLE, DOUBLE, QUAD, VIP}"],
+        "orderingAuthority": "RoomService",
+        "conflictResolution": "LWW",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Soft delete only"
+      },
+      {
+        "name": "Room",
+        "identity": "Id (PK), RoomNumber+AreaId (UK)",
+        "invariants": ["CurrentOccupancy ≤ Capacity", "Status ∈ {Available, Occupied, Maintenance, Locked}", "Floor ≥ 1"],
+        "orderingAuthority": "RoomService",
+        "conflictResolution": "Optimistic concurrency (Version), serialized per room for contract creation",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Soft delete only"
+      },
+      {
+        "name": "RegistrationPeriod",
+        "identity": "Id (PK), Code (UK)",
+        "invariants": ["StartDate < EndDate", "RegistrationOpen ≤ RegistrationClose ≤ StartDate", "No overlapping active periods"],
+        "orderingAuthority": "RegistrationService",
+        "conflictResolution": "LWW",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Retain forever (audit)"
+      },
+      {
+        "name": "Registration",
+        "identity": "Id (PK)",
+        "invariants": ["One active registration per StudentId per PeriodId", "Status transitions valid", "AssignedRoom must have capacity"],
+        "orderingAuthority": "RegistrationService",
+        "conflictResolution": "Serializable isolation for approve (prevent double-assign)",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Retain 5 years after period ends"
+      },
+      {
+        "name": "Contract",
+        "identity": "Id (PK), ContractCode (UK)",
+        "invariants": ["StartDate ≥ Period.StartDate", "EndDate ≤ Period.EndDate", "MonthlyRent > 0", "Room.Status = Available at creation", "Status ∈ {Draft, Active, Expired, Terminated, Renewed}"],
+        "orderingAuthority": "ContractService",
+        "conflictResolution": "Row-level lock on Room during creation",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Retain 7 years (legal)"
+      },
+      {
+        "name": "InvoiceType",
+        "identity": "Id (PK), Code (UK)",
+        "invariants": ["Code ∈ {ROOM_FEE, ELECTRICITY, WATER, INTERNET, SERVICE, PENALTY, DEPOSIT}", "DefaultPrice ≥ 0", "IsRecurring → monthly generation"],
+        "orderingAuthority": "BillingService",
+        "conflictResolution": "LWW",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Retain forever"
+      },
+      {
+        "name": "Invoice",
+        "identity": "Id (PK), InvoiceCode (UK)",
+        "invariants": ["Amount = Σ Details.Amount", "PaidAmount ≤ Amount", "Status ∈ {Unpaid, Partial, Paid, Overdue, Cancelled}", "DueDate ≥ CreatedAt"],
+        "orderingAuthority": "BillingService",
+        "conflictResolution": "Idempotent payment by TransactionId (UK on payment record)",
+        "durabilityPoint": "DB commit + Payment gateway callback",
+        "gcStory": "Retain 7 years (tax)"
+      },
+      {
+        "name": "MaintenanceRequest",
+        "identity": "Id (PK), RequestCode (UK)",
+        "invariants": ["Status transitions valid", "Priority ∈ {Low, Normal, High, Urgent}", "Category ∈ predefined set"],
+        "orderingAuthority": "MaintenanceService",
+        "conflictResolution": "LWW on updates, append-only for MaintenanceUpdate",
+        "durabilityPoint": "DB commit",
+        "gcStory": "Retain 3 years"
+      }
+    ],
+    "schemas": [
+      "User — id, username, email, password_hash, full_name, phone, role_id, student_code, department, class_name, avatar_url, is_active, is_email_confirmed, last_login_at, created_at",
+      "Role — id, name, description, permissions_json, created_at",
+      "UserToken — id, user_id, token_hash, token_type, expires_at, is_revoked, created_at",
+      "Area — id, code, name, description, manager_id, is_active, sort_order, created_at",
+      "RoomType — id, code, name, capacity, base_price, description, is_active, created_at",
+      "Room — id, area_id, room_type_id, room_number, floor, capacity, current_occupancy, status, price_override, description, version, created_at",
+      "RegistrationPeriod — id, code, name, start_date, end_date, reg_open, reg_close, is_active, created_at",
+      "Registration — id, student_id, period_id, preferred_area_id, preferred_area_id2, preferred_room_type_id, preferred_floor, status, assigned_room_id, reviewed_by, reviewed_at, rejection_reason, notes, created_at",
+      "Contract — id, contract_code, registration_id, student_id, room_id, period_id, start_date, end_date, monthly_rent, deposit_amount, status, signed_at, approved_by, approved_at, terminated_at, termination_reason, contract_file_url, created_at",
+      "InvoiceType — id, code, name, unit, default_price, is_recurring, sort_order, created_at",
+      "Invoice — id, invoice_code, student_id, room_id, contract_id, invoice_type_id, period_id, billing_month, amount, paid_amount, status, due_date, paid_at, payment_method, transaction_id, notes, created_by, created_at",
+      "InvoiceDetail — id, invoice_id, description, quantity, unit_price, amount, old_index, new_index, recorded_at, recorded_by, created_at",
+      "MaintenanceRequest — id, request_code, student_id, room_id, title, description, priority, category, status, assigned_to, estimated_cost, actual_cost, started_at, completed_at, rejection_reason, student_rating, student_feedback, created_at",
+      "MaintenanceUpdate — id, request_id, updated_by, status, description, image_urls_json, created_at",
+      "Notification — id, user_id, title, message, type, reference_id, reference_type, is_read, read_at, created_at",
+      "SystemConfig — id, key, value, description, is_public, created_at",
+      "AuditLog — id, user_id, action, entity_type, entity_id, old_values_json, new_values_json, ip_address, user_agent, created_at"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "modular-monolith",
+      "name": "Modular Monolith (Recommended)",
+      "description": "Single deployable unit with clean module boundaries, shared database, in-process communication",
+      "architecture": {
+        "style": "modular-monolith",
+        "deployment": "single-vm-docker",
+        "modules": [
+          {
+            "name": "AuthModule",
+            "responsibilities": ["JWT issuance/validation", "Refresh token rotation", "Role/Policy authorization", "Password reset, email confirm"],
+            "interfaces": ["POST /api/auth/login", "POST /api/auth/refresh", "POST /api/auth/register", "POST /api/auth/forgot-password"],
+            "dataOwnership": ["User", "Role", "UserToken"]
+          },
+          {
+            "name": "RoomModule",
+            "responsibilities": ["Area/RoomType/Room CRUD", "Occupancy tracking", "Room status transitions"],
+            "interfaces": ["GET /api/rooms", "POST /api/rooms", "PUT /api/rooms/{id}/status", "GET /api/areas", "GET /api/room-types"],
+            "dataOwnership": ["Area", "RoomType", "Room", "RoomDevice"]
+          },
+          {
+            "name": "RegistrationModule",
+            "responsibilities": ["Registration period management", "Student registration submission", "Admin approval/rejection", "Room assignment algorithm"],
+            "interfaces": ["GET /api/registration-periods", "POST /api/registrations", "PUT /api/registrations/{id}/review", "POST /api/registrations/{id}/assign"],
+            "dataOwnership": ["RegistrationPeriod", "Registration"]
+          },
+          {
+            "name": "ContractModule",
+            "responsibilities": ["Contract generation from approved registration", "Contract signing workflow", "Renewal/termination", "Deposit management"],
+            "interfaces": ["POST /api/contracts", "PUT /api/contracts/{id}/sign", "POST /api/contracts/{id}/terminate", "POST /api/contracts/{id}/renew"],
+            "dataOwnership": ["Contract"]
+          },
+          {
+            "name": "BillingModule",
+            "responsibilities": ["Invoice generation (recurring + manual)", "Payment processing (VNPAY, MoMo, Bank QR)", "Payment reconciliation", "Overdue tracking, penalty"],
+            "interfaces": ["GET /api/invoices", "POST /api/invoices/generate", "POST /api/invoices/{id}/pay", "GET /api/invoices/{id}/details", "POST /api/billing/reconcile"],
+            "dataOwnership": ["InvoiceType", "Invoice", "InvoiceDetail"]
+          },
+          {
+            "name": "MaintenanceModule",
+            "responsibilities": ["Request submission", "Assignment to staff", "Progress tracking", "Cost management", "Rating/feedback"],
+            "interfaces": ["POST /api/maintenance", "PUT /api/maintenance/{id}/assign", "PUT /api/maintenance/{id}/update", "POST /api/maintenance/{id}/complete", "POST /api/maintenance/{id}/rate"],
+            "dataOwnership": ["MaintenanceRequest", "MaintenanceUpdate"]
+          },
+          {
+            "name": "NotificationModule",
+            "responsibilities": ["Real-time SignalR hub", "Notification persistence", "Email/SMS fallback", "Preference management"],
+            "interfaces": ["SignalR /hubs/notifications", "GET /api/notifications", "PUT /api/notifications/{id}/read", "GET /api/notifications/preferences"],
+            "dataOwnership": ["Notification", "UserNotification"]
+          },
+          {
+            "name": "ReportingModule",
+            "responsibilities": ["Revenue reports", "Occupancy analytics", "Receivables aging", "Export Excel/PDF"],
+            "interfaces": ["GET /api/reports/revenue", "GET /api/reports/occupancy", "GET /api/reports/receivables", "POST /api/reports/export"],
+            "dataOwnership": ["Read-only views on all modules"]
+          },
+          {
+            "name": "SystemModule",
+            "responsibilities": ["System config", "Audit logging", "Background job dashboard", "Health checks"],
+            "interfaces": ["GET /api/config", "PUT /api/config", "GET /api/audit-logs", "GET /api/jobs", "GET /health"],
+            "dataOwnership": ["SystemConfig", "AuditLog"]
+          }
+        ],
+        "canvas": {
+          "primaryFlow": "Student registers → Admin approves → Contract created → Invoices generated → Student pays → Maintenance requests → Notifications throughout",
+          "positions": {
+            "AuthModule": {"x": 100, "y": 100},
+            "RoomModule": {"x": 300, "y": 100},
+            "RegistrationModule": {"x": 500, "y": 100},
+            "ContractModule": {"x": 700, "y": 100},
+            "BillingModule": {"x": 900, "y": 100},
+            "MaintenanceModule": {"x": 500, "y": 300},
+            "NotificationModule": {"x": 700, "y": 300},
+            "ReportingModule": {"x": 900, "y": 300},
+            "SystemModule": {"x": 100, "y": 300},
+            "PostgreSQL": {"x": 500, "y": 500},
+            "SignalR": {"x": 700, "y": 400},
+            "Hangfire": {"x": 300, "y": 400},
+            "VNPAY/MoMo": {"x": 1100, "y": 100}
+          }
+        }
+      },
+      "strengths": [
+        "ACID transactions across Registration→Contract→Invoice",
+        "Simple deployment (1 container)",
+        "Low latency (in-process calls)",
+        "Cost-effective (1 VM ~$20-50/mo)",
+        "Easy debugging & testing",
+        "Clear module boundaries for future extraction"
+      ],
+      "weaknesses": [
+        "Single point of failure",
+        "Scaling requires architecture change",
+        "Technology lock-in (.NET)",
+        "All modules share DB connection pool"
+      ],
+      "staffGates": {
+        "modular-monolith": {
+          "deploymentSimplicity": "Single Docker image, 1 VM, docker-compose up",
+          "transactionBoundary": "EF Core DbContext per request, shared across modules",
+          "moduleIsolation": "Internal interfaces, no direct DbContext sharing across modules",
+          "observability": "Structured logging, OpenTelemetry, health endpoints",
+          "migrationPath": "Modules can be extracted to services with API contracts intact"
+        }
+      }
+    },
+    {
+      "id": "api-gateway-spa",
+      "name": "API Gateway + Separated Frontends",
+      "description": "API layer separated from frontends, ready for multi-client",
+      "architecture": {
+        "style": "api-gateway",
+        "deployment": "single-vm-docker (but multi-container)",
+        "services": [
+          "API Gateway (YARP)",
+          "Auth Service",
+          "Core Domain API",
+          "SignalR Service",
+          "Background Jobs (Hangfire)"
+        ]
+      },
+      "strengths": [
+        "Independent frontend deploy",
+        "Multi-client ready (mobile future)",
+        "Clear API contracts"
+      ],
+      "weaknesses": [
+        "Distributed complexity (network, latency, consistency)",
+        "Eventual consistency risk for Registration→Contract→Invoice",
+        "More ops overhead (3+ containers, gateway config)",
+        "Overengineered for current scale"
+      ],
+      "rejectionReason": "Envelope gates fail: 50 QPS peak does not justify distributed complexity; Correctness priority demands ACID across modules"
+    }
+  ],
+  "recommendation": {
+    "candidateId": "modular-monolith",
+    "evidenceChain": [
+      "Envelope: 50 QPS peak read, 20 QPS write → Single node handles 10× capacity (HEURISTICS.md anti-overengineering gate)",
+      "Invariant: Correctness > Operability > Cost → ACID transactions across Registration→Contract→Invoice non-negotiable",
+      "Failure mode: Distributed transactions add saga complexity without benefit at this scale",
+      "Operability: Single VM + Docker = simple backup, deploy, debug, lower MTTR",
+      "Cost: 1 VM (~$20-50/mo) vs 3+ services + gateway + message queue + monitoring"
+    ],
+    "assumptions": [
+      "Scale stays < 10K students for 3+ years",
+      "Team stays ≤ 5 developers",
+      "No regulatory multi-region requirement",
+      "Payment gateway reliability > 99.9%"
+    ],
+    "measurementsToOverturn": [
+      "Peak QPS > 500 sustained for 3+ months",
+      "Team grows > 10 developers requiring independent deploy",
+      "Regulatory requirement for data residency in multiple regions",
+      "Availability target raised to 99.99% (requires multi-AZ)"
+    ]
+  },
+  "deepDives": [
+    {
+      "title": "Registration→Contract→Invoice Atomicity",
+      "pressure": "Correctness: Prevent double-booking, invoice mismatch, orphan contracts",
+      "decision": "Single DB transaction (Serializable isolation for room assignment)",
+      "rejectedAlternatives": ["Saga pattern (overkill)", "Eventual consistency (risk of mismatch)"],
+      "failureMode": "Payment fails after contract signed → Compensating transaction: Contract.Terminated, Room.Available, Invoice.Cancelled",
+      "idempotency": "Idempotency keys on all mutating endpoints (RegistrationId, ContractCode, TransactionId)",
+      "evidence": "EF Core transaction scope + row-level lock on Room (SELECT FOR UPDATE)"
+    },
+    {
+      "title": "SignalR Scale on Single VM",
+      "pressure": "500 concurrent connections, real-time notifications",
+      "decision": "In-memory SignalR (Default) - handles 10K+ on single node",
+      "rejectedAlternatives": ["Redis backplane (premature)", "Polling (poor UX)"],
+      "measurementToOverturn": "> 5,000 connections or multi-VM deploy → Redis backplane",
+      "evidence": "ASP.NET Core SignalR benchmarks: 10K+ connections on 2 vCPU, 4GB RAM"
+    },
+    {
+      "title": "Background Jobs (Hangfire)",
+      "pressure": "Reliable recurring billing, SLA tracking, cleanup",
+      "decision": "Hangfire with PostgreSQL storage (same DB), 3 workers",
+      "jobs": [
+        {"name": "InvoiceGeneration", "schedule": "Monthly 1st 02:00", "criticality": "High"},
+        {"name": "OverdueCheck", "schedule": "Daily 08:00", "criticality": "High"},
+        {"name": "RegistrationPeriodClose", "schedule": "Per period end", "criticality": "High"},
+        {"name": "MaintenanceSLAEscalation", "schedule": "Every 4 hours", "criticality": "Medium"},
+        {"name": "NotificationCleanup", "schedule": "Weekly", "criticality": "Low"},
+        {"name": "AuditLogArchive", "schedule": "Monthly", "criticality": "Low"}
+      ],
+      "failureMode": "Job failure → Retry with exponential backoff (3x), then alert via email + audit log",
+      "evidence": "Hangfire PostgreSQL storage survives VM restart, dashboard for monitoring"
+    }
+  ],
+  "checks": {
+    "structural": true,
+    "semantic": true,
+    "browser": false,
+    "notes": "Design.json created, DESIGN.md generated, HTML report pending render"
+  }
+}

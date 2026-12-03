@@ -1,0 +1,61 @@
+@model RegistrationPeriodRequest
+@{
+    var periodId = ViewData["PeriodId"];
+    var isEdit = periodId != null;
+
+    string DateTimeValue(DateTime value) => value.ToString("yyyy-MM-ddTHH:mm");
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form asp-action="@(isEdit ? "PeriodEdit" : "PeriodCreate")" asp-route-id="@periodId" method="post">
+            <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Code" class="form-label">Mã kỳ <span class="text-danger">*</span></label>
+                    <input asp-for="Code" class="form-control" placeholder="VD: HK2-2026" />
+                    <span asp-validation-for="Code" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="Name" class="form-label">Tên kỳ <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control" placeholder="VD: Đăng ký KTX học kỳ 2 năm 2026" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="StartDate" class="form-label">Ngày bắt đầu kỳ <span class="text-danger">*</span></label>
+                    <input asp-for="StartDate" type="date" value="@Model.StartDate.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="StartDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="EndDate" class="form-label">Ngày kết thúc kỳ <span class="text-danger">*</span></label>
+                    <input asp-for="EndDate" type="date" value="@Model.EndDate.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="EndDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="RegistrationOpen" class="form-label">Mở đăng ký <span class="text-danger">*</span></label>
+                    <input asp-for="RegistrationOpen" type="datetime-local" value="@DateTimeValue(Model.RegistrationOpen)" class="form-control" />
+                    <span asp-validation-for="RegistrationOpen" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="RegistrationClose" class="form-label">Đóng đăng ký <span class="text-danger">*</span></label>
+                    <input asp-for="RegistrationClose" type="datetime-local" value="@DateTimeValue(Model.RegistrationClose)" class="form-control" />
+                    <span asp-validation-for="RegistrationClose" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label">Kích hoạt kỳ đăng ký</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> @(isEdit ? "Lưu thay đổi" : "Tạo kỳ đăng ký")
+                </button>
+                <a asp-action="PeriodIndex" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

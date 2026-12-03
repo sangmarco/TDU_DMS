@@ -1,0 +1,349 @@
+@model MaintenanceDetailsViewModel
+@{
+    ViewData["Title"] = "Yêu cầu " + Model.Request.RequestCode;
+    var request = Model.Request;
+
+    string StatusBadge(MaintenanceStatus status) => status switch
+    {
+        MaintenanceStatus.Submitted => "bg-warning text-dark",
+        MaintenanceStatus.Assigned => "bg-info text-dark",
+        MaintenanceStatus.InProgress => "bg-primary",
+        MaintenanceStatus.WaitingParts => "bg-secondary",
+        MaintenanceStatus.Completed => "bg-success",
+        MaintenanceStatus.Rejected => "bg-danger",
+        _ => "bg-dark"
+    };
+
+    string PriorityBadge(MaintenancePriority priority) => priority switch
+    {
+        MaintenancePriority.Urgent => "bg-danger",
+        MaintenancePriority.High => "bg-warning text-dark",
+        MaintenancePriority.Low => "bg-light text-dark",
+        _ => "bg-secondary"
+    };
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="mb-1"><i class="bi bi-tools"></i> @request.Title</h1>
+        <div class="text-muted">
+            <span class="me-2">@request.RequestCode</span>
+            <span class="badge @StatusBadge(request.Status)">@request.StatusName</span>
+            <span class="badge @PriorityBadge(request.Priority)">Ưu tiên: @request.PriorityName</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        @if (Model.CanAssign)
+        {
+            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#assignModal">
+                <i class="bi bi-person-check"></i> Phân công
+            </button>
+        }
+        @if (Model.CanProgress)
+        {
+            <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#progressModal">
+                <i class="bi bi-arrow-repeat"></i> Cập nhật tiến độ
+            </button>
+        }
+        @if (Model.CanComplete)
+        {
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#completeModal">
+                <i class="bi bi-check2-circle"></i> Hoàn thành
+            </button>
+        }
+        @if (Model.CanReject)
+        {
+            <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                <i class="bi bi-x-circle"></i> Từ chối
+            </button>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Danh sách</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">Thông tin yêu cầu</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Sinh viên</div>
+                        <div class="fw-semibold">@request.StudentName</div>
+                        <div class="small text-muted">@request.StudentCode @(string.IsNullOrWhiteSpace(request.StudentClassName) ? "" : $"• {request.StudentClassName}")</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Phòng</div>
+                        <div class="fw-semibold">@request.RoomNumber</div>
+                        <div class="small text-muted">@request.AreaName</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Loại sự cố</div>
+                        <div class="fw-semibold">@request.Category</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Người phụ trách</div>
+                        <div class="fw-semibold">@(request.AssigneeName ?? "Chưa phân công")</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Ngày gửi</div>
+                        <div>@request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Bắt đầu / Hoàn thành</div>
+                        <div>
+                            @(request.StartedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "—")
+                            @(request.CompletedAt.HasValue ? $" → {request.CompletedAt.Value.ToLocalTime():dd/MM/yyyy HH:mm}" : "")
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Chi phí dự kiến</div>
+                        <div>@(request.EstimatedCost?.ToString("N0") ?? "—") @(request.EstimatedCost.HasValue ? "đ" : "")</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="small text-muted">Chi phí thực tế</div>
+                        <div>@(request.ActualCost?.ToString("N0") ?? "—") @(request.ActualCost.HasValue ? "đ" : "")</div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(request.Description))
+                {
+                    <hr />
+                    <div class="small text-muted mb-1">Mô tả</div>
+                    <div>@request.Description</div>
+                }
+
+                @if (request.Status == MaintenanceStatus.Rejected && !string.IsNullOrWhiteSpace(request.RejectionReason))
+                {
+                    <div class="alert alert-danger small mt-3 mb-0">Lý do từ chối: @request.RejectionReason</div>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Diễn biến xử lý</div>
+            <div class="card-body">
+                @if (request.Updates.Count == 0)
+                {
+                    <p class="text-muted mb-0">Chưa có cập nhật nào.</p>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var update in request.Updates)
+                        {
+                            <li class="d-flex gap-3 mb-3">
+                                <div>
+                                    <span class="badge @StatusBadge(update.Status)">@update.StatusName</span>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">
+                                        @update.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                        @(string.IsNullOrWhiteSpace(update.UpdaterName) ? "" : $"• {update.UpdaterName}")
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(update.Description))
+                                    {
+                                        <div>@update.Description</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(update.ImageUrls))
+                                    {
+                                        <div class="small text-muted">Ảnh: @update.ImageUrls</div>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Đánh giá của sinh viên</div>
+            <div class="card-body">
+                @if (request.StudentRating.HasValue)
+                {
+                    <div class="fs-4 text-warning">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            <i class="bi @(i <= request.StudentRating.Value ? "bi-star-fill" : "bi-star")"></i>
+                        }
+                    </div>
+                    <div class="small text-muted mt-1">@request.StudentRating/5</div>
+                    @if (!string.IsNullOrWhiteSpace(request.StudentFeedback))
+                    {
+                        <p class="mt-2 mb-0">@request.StudentFeedback</p>
+                    }
+                }
+                else if (request.Status == MaintenanceStatus.Completed)
+                {
+                    <p class="text-muted mb-0">Sinh viên chưa đánh giá.</p>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Chỉ đánh giá sau khi hoàn thành.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.CanAssign)
+{
+    <div class="modal fade" id="assignModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="post" asp-action="Assign" asp-route-id="@request.Id" class="modal-content">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Phân công xử lý</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Nhân viên phụ trách</label>
+                        <select name="AssignedTo" class="form-select" required>
+                            <option value="">-- Chọn nhân viên --</option>
+                            @foreach (var staff in Model.Staff)
+                            {
+                                <option value="@staff.Id" selected="@(request.AssignedTo == staff.Id)">
+                                    @staff.FullName
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Chi phí dự kiến (tùy chọn)</label>
+                        <input type="number" step="1000" min="0" name="EstimatedCost" class="form-control"
+                               value="@request.EstimatedCost" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Phân công</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (Model.CanProgress)
+{
+    <div class="modal fade" id="progressModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="post" asp-action="UpdateProgress" asp-route-id="@request.Id" class="modal-content">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Cập nhật tiến độ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Trạng thái mới</label>
+                        <select name="Status" class="form-select" required>
+                            <option value="3">Đang xử lý</option>
+                            <option value="4">Chờ vật tư</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea name="Description" class="form-control" rows="2" maxlength="1000"></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Chi phí dự kiến</label>
+                            <input type="number" step="1000" min="0" name="EstimatedCost" class="form-control"
+                                   value="@request.EstimatedCost" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Chi phí thực tế</label>
+                            <input type="number" step="1000" min="0" name="ActualCost" class="form-control"
+                                   value="@request.ActualCost" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Ảnh minh chứng (URL, tùy chọn)</label>
+                            <input name="ImageUrls" class="form-control" maxlength="1000" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (Model.CanComplete)
+{
+    <div class="modal fade" id="completeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="post" asp-action="Complete" asp-route-id="@request.Id" class="modal-content">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Hoàn thành yêu cầu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Chi phí thực tế (tùy chọn)</label>
+                        <input type="number" step="1000" min="0" name="ActualCost" class="form-control"
+                               value="@request.ActualCost" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú kết quả</label>
+                        <textarea name="Description" class="form-control" rows="2" maxlength="1000"
+                                  placeholder="Đã thay thế thiết bị..."></textarea>
+                    </div>
+                    <div>
+                        <label class="form-label">Ảnh minh chứng (URL, tùy chọn)</label>
+                        <input name="ImageUrls" class="form-control" maxlength="1000" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Xác nhận hoàn thành</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (Model.CanReject)
+{
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="post" asp-action="Reject" asp-route-id="@request.Id" class="modal-content">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Từ chối yêu cầu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label">Lý do từ chối</label>
+                    <textarea name="Reason" class="form-control" rows="3" maxlength="500" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Từ chối</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

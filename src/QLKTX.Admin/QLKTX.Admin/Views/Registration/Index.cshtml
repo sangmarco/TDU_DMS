@@ -1,0 +1,297 @@
+@model RegistrationListViewModel
+@{
+    ViewData["Title"] = "Đăng ký ở";
+    var registrations = Model.Registrations;
+
+    string BadgeClass(RegistrationStatus status) => status switch
+    {
+        RegistrationStatus.Pending or RegistrationStatus.Submitted => "bg-warning text-dark",
+        RegistrationStatus.Approved => "bg-success",
+        RegistrationStatus.Rejected => "bg-danger",
+        RegistrationStatus.Cancelled => "bg-secondary",
+        _ => "bg-dark"
+    };
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-person-lines-fill"></i> Đăng ký ở</h1>
+        <span class="text-muted">Tổng cộng @registrations.TotalCount đăng ký</span>
+    </div>
+    <a asp-action="PeriodIndex" class="btn btn-outline-secondary">
+        <i class="bi bi-calendar-range"></i> Kỳ đăng ký
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Kỳ đăng ký</label>
+                <select asp-for="Filter.PeriodId"
+                        asp-items="new SelectList(Model.Periods, nameof(RegistrationPeriodDto.Id), nameof(RegistrationPeriodDto.Name))"
+                        class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Trạng thái</label>
+                <select asp-for="Filter.Status" asp-items="Html.GetEnumSelectList<RegistrationStatus>()" class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <input asp-for="Filter.Search" class="form-control" placeholder="Họ tên, MSSV..." />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Sinh viên</th>
+                    <th>Kỳ đăng ký</th>
+                    <th>Nguyện vọng</th>
+                    <th>Trạng thái</th>
+                    <th>Phòng được xếp</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (registrations.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Không có đăng ký nào phù hợp</td>
+                    </tr>
+                }
+                @foreach (var item in registrations.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.StudentName</div>
+                            <div class="small text-muted">
+                                @item.StudentCode
+                                @if (!string.IsNullOrWhiteSpace(item.StudentClassName))
+                                {
+                                    <span> • @item.StudentClassName</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div>@item.PeriodName</div>
+                            <div class="small text-muted">@item.PeriodCode</div>
+                        </td>
+                        <td class="small">
+                            <div>
+                                <i class="bi bi-1-circle text-muted"></i> @(item.PreferredAreaName ?? "Không chọn")
+                                @if (!string.IsNullOrWhiteSpace(item.PreferredArea2Name))
+                                {
+                                    <span class="text-muted"> / <i class="bi bi-2-circle"></i> @item.PreferredArea2Name</span>
+                                }
+                            </div>
+                            <div class="text-muted">
+                                @(item.PreferredRoomTypeName ?? "Mọi loại phòng")
+                                @if (item.PreferredFloor.HasValue)
+                                {
+                                    <span> • Tầng @item.PreferredFloor</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge @BadgeClass(item.Status)">@item.StatusName</span>
+                            <div class="small text-muted mt-1">@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                            @if (!string.IsNullOrWhiteSpace(item.RejectionReason))
+                            {
+                                <div class="small text-danger">Lý do: @item.RejectionReason</div>
+                            }
+                        </td>
+                        <td>
+                            @if (item.AssignedRoomId.HasValue)
+                            {
+                                <span class="fw-semibold">@item.AssignedRoomNumber</span>
+                                <div class="small text-muted">@item.AssignedRoomAreaName</div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Chưa phân</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex align-items-center gap-1 flex-wrap justify-content-end">
+                                @if (item.Status.IsReviewable())
+                                {
+                                    <form asp-action="Review" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="approve" value="true" />
+                                        <input type="hidden" name="periodId" value="@Model.Filter.PeriodId" />
+                                        <input type="hidden" name="status" value="@((int?)Model.Filter.Status)" />
+                                        <input type="hidden" name="search" value="@Model.Filter.Search" />
+                                        <input type="hidden" name="page" value="@Model.Filter.Page" />
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="Duyệt">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger btn-reject"
+                                            data-id="@item.Id" data-student="@item.StudentName" title="Từ chối">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                }
+                                @if (item.Status == RegistrationStatus.Approved && item.AssignedRoomId == null)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-primary btn-assign"
+                                            data-id="@item.Id" data-student="@item.StudentName" title="Phân phòng">
+                                        <i class="bi bi-door-closed"></i>
+                                    </button>
+                                    <form asp-action="AutoAssign" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="periodId" value="@Model.Filter.PeriodId" />
+                                        <input type="hidden" name="status" value="@((int?)Model.Filter.Status)" />
+                                        <input type="hidden" name="search" value="@Model.Filter.Search" />
+                                        <input type="hidden" name="page" value="@Model.Filter.Page" />
+                                        <button type="submit" class="btn btn-sm btn-outline-info" title="Tự động phân phòng">
+                                            <i class="bi bi-magic"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (registrations.TotalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="text-muted small">
+                Trang @registrations.Page / @registrations.TotalPages — @registrations.TotalCount đăng ký
+            </span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(registrations.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(registrations.Page - 1)"
+                           asp-route-periodId="@Model.Filter.PeriodId"
+                           asp-route-status="@Model.Filter.Status"
+                           asp-route-search="@Model.Filter.Search">Trước</a>
+                    </li>
+                    <li class="page-item @(registrations.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(registrations.Page + 1)"
+                           asp-route-periodId="@Model.Filter.PeriodId"
+                           asp-route-status="@Model.Filter.Status"
+                           asp-route-search="@Model.Filter.Search">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Review" method="post" id="rejectForm">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-x-circle"></i> Từ chối đăng ký</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="rejectId" />
+                    <input type="hidden" name="approve" value="false" />
+                    <input type="hidden" name="periodId" value="@Model.Filter.PeriodId" />
+                    <input type="hidden" name="status" value="@((int?)Model.Filter.Status)" />
+                    <input type="hidden" name="search" value="@Model.Filter.Search" />
+                    <input type="hidden" name="page" value="@Model.Filter.Page" />
+                    <p class="mb-2">Sinh viên: <strong id="rejectStudent"></strong></p>
+                    <label class="form-label">Lý do từ chối <span class="text-danger">*</span></label>
+                    <textarea name="rejectionReason" class="form-control" rows="3" maxlength="500" required></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Từ chối</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="assignModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Assign" method="post" id="assignForm">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-door-closed"></i> Phân phòng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="assignId" />
+                    <input type="hidden" name="periodId" value="@Model.Filter.PeriodId" />
+                    <input type="hidden" name="status" value="@((int?)Model.Filter.Status)" />
+                    <input type="hidden" name="search" value="@Model.Filter.Search" />
+                    <input type="hidden" name="page" value="@Model.Filter.Page" />
+                    <p class="mb-2">Sinh viên: <strong id="assignStudent"></strong></p>
+                    <label class="form-label">Phòng còn chỗ <span class="text-danger">*</span></label>
+                    <select name="roomId" class="form-select" required>
+                        <option value="">-- Chọn phòng --</option>
+                        @foreach (var room in Model.AvailableRooms)
+                        {
+                            <option value="@room.Id">@room.RoomNumber — @room.AreaName (còn @room.AvailableSlots chỗ)</option>
+                        }
+                    </select>
+                    @if (Model.AvailableRooms.Count == 0)
+                    {
+                        <div class="form-text text-danger">Không có phòng nào đang trống.</div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Phân phòng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.btn-reject').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.getElementById('rejectId').value = btn.dataset.id;
+                document.getElementById('rejectStudent').textContent = btn.dataset.student;
+                new bootstrap.Modal(document.getElementById('rejectModal')).show();
+            });
+        });
+
+        document.querySelectorAll('.btn-assign').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.getElementById('assignId').value = btn.dataset.id;
+                document.getElementById('assignStudent').textContent = btn.dataset.student;
+                new bootstrap.Modal(document.getElementById('assignModal')).show();
+            });
+        });
+    </script>
+}

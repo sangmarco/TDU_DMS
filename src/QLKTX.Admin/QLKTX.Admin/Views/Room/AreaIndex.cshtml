@@ -1,0 +1,118 @@
+@model AreaListViewModel
+@{
+    ViewData["Title"] = "Khu nhà";
+    var areas = Model.Areas;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-building"></i> Khu nhà</h1>
+        <span class="text-muted">Tổng cộng @areas.TotalCount khu nhà</span>
+    </div>
+    <a asp-action="AreaCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm khu nhà</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="AreaIndex" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <input name="search" value="@Model.Search" class="form-control" placeholder="Mã hoặc tên khu nhà..." />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tìm</button>
+                <a asp-action="AreaIndex" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên khu nhà</th>
+                    <th>Số phòng</th>
+                    <th>Thứ tự</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (areas.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Chưa có khu nhà nào</td>
+                    </tr>
+                }
+                @foreach (var area in areas.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@area.Code</td>
+                        <td>
+                            @area.Name
+                            @if (!string.IsNullOrWhiteSpace(area.Description))
+                            {
+                                <div class="small text-muted">@area.Description</div>
+                            }
+                        </td>
+                        <td>@area.RoomCount</td>
+                        <td>@area.SortOrder</td>
+                        <td>
+                            @if (area.IsActive)
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Ngừng hoạt động</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="AreaEdit" asp-route-id="@area.Id" class="btn btn-sm btn-outline-secondary" title="Sửa"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="AreaDelete" asp-route-id="@area.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xóa khu nhà @area.Name?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (areas.TotalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Trang @areas.Page / @areas.TotalPages</span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(areas.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="AreaIndex" asp-route-page="@(areas.Page - 1)" asp-route-search="@Model.Search">Trước</a>
+                    </li>
+                    <li class="page-item @(areas.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="AreaIndex" asp-route-page="@(areas.Page + 1)" asp-route-search="@Model.Search">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

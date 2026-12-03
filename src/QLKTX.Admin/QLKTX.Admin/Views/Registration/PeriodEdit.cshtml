@@ -1,0 +1,12 @@
+@model RegistrationPeriodRequest
+@{
+    ViewData["Title"] = "Sửa kỳ đăng ký";
+}
+
+<h1 class="mb-4"><i class="bi bi-pencil-square"></i> Sửa kỳ đăng ký</h1>
+
+<partial name="_PeriodForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

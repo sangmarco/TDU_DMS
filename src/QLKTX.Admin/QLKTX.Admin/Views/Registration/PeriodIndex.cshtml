@@ -1,0 +1,127 @@
+@model RegistrationPeriodListViewModel
+@{
+    ViewData["Title"] = "Kỳ đăng ký";
+    var periods = Model.Periods;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-calendar-range"></i> Kỳ đăng ký</h1>
+        <span class="text-muted">Tổng cộng @periods.TotalCount kỳ</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-person-lines-fill"></i> Đăng ký ở</a>
+        <a asp-action="PeriodCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tạo kỳ đăng ký</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="PeriodIndex" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <input name="search" value="@Model.Search" class="form-control" placeholder="Mã hoặc tên kỳ..." />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tìm</button>
+                <a asp-action="PeriodIndex" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên kỳ</th>
+                    <th>Thời gian kỳ</th>
+                    <th>Thời gian đăng ký</th>
+                    <th>Đăng ký</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (periods.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Chưa có kỳ đăng ký nào</td>
+                    </tr>
+                }
+                @foreach (var period in periods.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@period.Code</td>
+                        <td>@period.Name</td>
+                        <td class="small">
+                            @period.StartDate.ToLocalTime().ToString("dd/MM/yyyy") –
+                            @period.EndDate.ToLocalTime().ToString("dd/MM/yyyy")
+                        </td>
+                        <td class="small">
+                            @period.RegistrationOpen.ToLocalTime().ToString("dd/MM/yyyy HH:mm") –
+                            @period.RegistrationClose.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </td>
+                        <td>@period.RegistrationCount</td>
+                        <td>
+                            @if (period.IsOpen)
+                            {
+                                <span class="badge bg-success">Đang mở</span>
+                            }
+                            else if (period.IsActive)
+                            {
+                                <span class="badge bg-secondary">Chưa/Đã đóng</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-dark">Tạm dừng</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="PeriodEdit" asp-route-id="@period.Id" class="btn btn-sm btn-outline-secondary" title="Sửa"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="PeriodDelete" asp-route-id="@period.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xóa kỳ đăng ký @period.Name?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (periods.TotalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Trang @periods.Page / @periods.TotalPages</span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(periods.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="PeriodIndex" asp-route-page="@(periods.Page - 1)" asp-route-search="@Model.Search">Trước</a>
+                    </li>
+                    <li class="page-item @(periods.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="PeriodIndex" asp-route-page="@(periods.Page + 1)" asp-route-search="@Model.Search">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

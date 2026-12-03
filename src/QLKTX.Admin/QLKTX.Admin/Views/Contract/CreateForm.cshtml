@@ -1,0 +1,92 @@
+@model ContractCreateFormViewModel
+@{
+    ViewData["Title"] = "Lập hợp đồng";
+    var candidate = Model.Candidate;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Hợp đồng</a></li>
+        <li class="breadcrumb-item"><a asp-action="Create">Lập hợp đồng</a></li>
+        <li class="breadcrumb-item active">@candidate.StudentName</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-person-vcard"></i> Thông tin đăng ký</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-4 text-muted">Sinh viên</dt>
+                    <dd class="col-8 fw-semibold">@candidate.StudentName</dd>
+                    <dt class="col-4 text-muted">MSSV</dt>
+                    <dd class="col-8">@(candidate.StudentCode ?? "—")</dd>
+                    <dt class="col-4 text-muted">Lớp</dt>
+                    <dd class="col-8">@(string.IsNullOrWhiteSpace(candidate.StudentClassName) ? "—" : candidate.StudentClassName)</dd>
+                    <dt class="col-4 text-muted">Kỳ đăng ký</dt>
+                    <dd class="col-8">@candidate.PeriodName</dd>
+                    <dt class="col-4 text-muted">Thời gian kỳ</dt>
+                    <dd class="col-8">@candidate.PeriodStartDate.ToString("dd/MM/yyyy") - @candidate.PeriodEndDate.ToString("dd/MM/yyyy")</dd>
+                    <dt class="col-4 text-muted">Phòng</dt>
+                    <dd class="col-8">
+                        @if (candidate.AssignedRoomId.HasValue)
+                        {
+                            <span class="fw-semibold">@candidate.AssignedRoomNumber</span>
+                            <span class="text-muted"> • @candidate.AreaName</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Chưa phân phòng</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-file-earmark-text"></i> Thông tin hợp đồng</div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <input type="hidden" asp-for="Form.RegistrationId" />
+                    <input type="hidden" asp-for="Form.RoomId" />
+                    <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Form.StartDate" class="form-label">Ngày bắt đầu <span class="text-danger">*</span></label>
+                            <input asp-for="Form.StartDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.EndDate" class="form-label">Ngày kết thúc <span class="text-danger">*</span></label>
+                            <input asp-for="Form.EndDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.MonthlyRent" class="form-label">Tiền thuê / tháng (VNĐ)</label>
+                            <input asp-for="Form.MonthlyRent" type="number" min="0" step="1000" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Form.DepositAmount" class="form-label">Tiền đặt cọc (VNĐ)</label>
+                            <input asp-for="Form.DepositAmount" type="number" min="0" step="1000" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info small mt-3 mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        Khi lập hợp đồng, hệ thống tự tạo hóa đơn <strong>đặt cọc</strong> và <strong>tiền thuê tháng đầu</strong>.
+                        Hợp đồng ở trạng thái <strong>Chờ ký</strong> cho đến khi được ký.
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Lập hợp đồng
+                        </button>
+                        <a asp-action="Create" class="btn btn-outline-secondary">Quay lại</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,120 @@
+@model RoomTypeListViewModel
+@{
+    ViewData["Title"] = "Loại phòng";
+    var roomTypes = Model.RoomTypes;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-tag"></i> Loại phòng</h1>
+        <span class="text-muted">Tổng cộng @roomTypes.TotalCount loại phòng</span>
+    </div>
+    <a asp-action="RoomTypeCreate" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm loại phòng</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="RoomTypeIndex" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <input name="search" value="@Model.Search" class="form-control" placeholder="Mã hoặc tên loại phòng..." />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tìm</button>
+                <a asp-action="RoomTypeIndex" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Mã</th>
+                    <th>Tên loại phòng</th>
+                    <th>Sức chứa</th>
+                    <th>Giá cơ bản</th>
+                    <th>Số phòng</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (roomTypes.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Chưa có loại phòng nào</td>
+                    </tr>
+                }
+                @foreach (var roomType in roomTypes.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@roomType.Code</td>
+                        <td>
+                            @roomType.Name
+                            @if (!string.IsNullOrWhiteSpace(roomType.Description))
+                            {
+                                <div class="small text-muted">@roomType.Description</div>
+                            }
+                        </td>
+                        <td>@roomType.Capacity</td>
+                        <td>@roomType.BasePrice.ToString("N0") đ</td>
+                        <td>@roomType.RoomCount</td>
+                        <td>
+                            @if (roomType.IsActive)
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Ngừng hoạt động</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="RoomTypeEdit" asp-route-id="@roomType.Id" class="btn btn-sm btn-outline-secondary" title="Sửa"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="RoomTypeDelete" asp-route-id="@roomType.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xóa loại phòng @roomType.Name?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (roomTypes.TotalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Trang @roomTypes.Page / @roomTypes.TotalPages</span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(roomTypes.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="RoomTypeIndex" asp-route-page="@(roomTypes.Page - 1)" asp-route-search="@Model.Search">Trước</a>
+                    </li>
+                    <li class="page-item @(roomTypes.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="RoomTypeIndex" asp-route-page="@(roomTypes.Page + 1)" asp-route-search="@Model.Search">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

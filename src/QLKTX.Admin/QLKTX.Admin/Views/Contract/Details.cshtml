@@ -1,0 +1,281 @@
+@model ContractDto
+@{
+    ViewData["Title"] = $"Hợp đồng {Model.ContractCode}";
+
+    string StatusBadge(ContractStatus status) => status switch
+    {
+        ContractStatus.Draft => "bg-warning text-dark",
+        ContractStatus.Active => "bg-success",
+        ContractStatus.Expired => "bg-secondary",
+        ContractStatus.Terminated => "bg-danger",
+        ContractStatus.Renewed => "bg-info text-dark",
+        _ => "bg-dark"
+    };
+
+    string InvoiceBadge(InvoiceStatus status) => status switch
+    {
+        InvoiceStatus.Unpaid => "bg-warning text-dark",
+        InvoiceStatus.Partial => "bg-info text-dark",
+        InvoiceStatus.Paid => "bg-success",
+        InvoiceStatus.Overdue => "bg-danger",
+        InvoiceStatus.Cancelled => "bg-secondary",
+        _ => "bg-dark"
+    };
+
+    string InvoiceStatusName(InvoiceStatus status) => status switch
+    {
+        InvoiceStatus.Unpaid => "Chưa thanh toán",
+        InvoiceStatus.Partial => "Thanh toán một phần",
+        InvoiceStatus.Paid => "Đã thanh toán",
+        InvoiceStatus.Overdue => "Quá hạn",
+        InvoiceStatus.Cancelled => "Đã hủy",
+        _ => status.ToString()
+    };
+
+    var renewStart = Model.EndDate.ToLocalTime().ToString("yyyy-MM-dd");
+    var renewEnd = Model.PeriodEndDate.ToLocalTime().ToString("yyyy-MM-dd");
+    var canRenew = Model.Status is ContractStatus.Active or ContractStatus.Expired;
+    var canTerminate = Model.Status is ContractStatus.Draft or ContractStatus.Active;
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Hợp đồng</a></li>
+        <li class="breadcrumb-item active">@Model.ContractCode</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+        <h1 class="mb-1"><i class="bi bi-file-earmark-text"></i> @Model.ContractCode</h1>
+        <span class="badge @StatusBadge(Model.Status)">@Model.Status.ToDisplayName()</span>
+        <span class="text-muted ms-2 small">Lập ngày @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a asp-action="DownloadPdf" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+            <i class="bi bi-file-earmark-pdf"></i> Xuất PDF
+        </a>
+        @if (Model.Status == ContractStatus.Draft)
+        {
+            <form asp-action="Sign" asp-route-id="@Model.Id" method="post"
+                  onsubmit="return confirm('Ký hợp đồng @Model.ContractCode? Phòng sẽ chuyển sang trạng thái Đang ở.');">
+                <button type="submit" class="btn btn-success"><i class="bi bi-pen"></i> Ký hợp đồng</button>
+            </form>
+        }
+        @if (canRenew)
+        {
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#renewModal">
+                <i class="bi bi-arrow-repeat"></i> Gia hạn
+            </button>
+        }
+        @if (canTerminate)
+        {
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#terminateModal">
+                <i class="bi bi-x-circle"></i> Chấm dứt
+            </button>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-person-vcard"></i> Các bên</div>
+            <div class="card-body small">
+                <div class="mb-3">
+                    <div class="text-muted">Sinh viên (Bên B)</div>
+                    <div class="fw-semibold">@Model.StudentName</div>
+                    <div>MSSV: @(Model.StudentCode ?? "—")@(string.IsNullOrWhiteSpace(Model.StudentClassName) ? "" : $" • Lớp {Model.StudentClassName}")</div>
+                    <div>@Model.StudentEmail@(string.IsNullOrWhiteSpace(Model.StudentPhone) ? "" : $" • {Model.StudentPhone}")</div>
+                </div>
+                <div>
+                    <div class="text-muted">Ban quản lý (Bên A)</div>
+                    <div class="fw-semibold">@(Model.ApprovedByName ?? "Ban quản lý ký túc xá")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-house-door"></i> Phòng & kỳ</div>
+            <div class="card-body small">
+                <dl class="row mb-0">
+                    <dt class="col-5 text-muted">Phòng</dt>
+                    <dd class="col-7 fw-semibold">@Model.RoomNumber • Tầng @Model.RoomFloor</dd>
+                    <dt class="col-5 text-muted">Khu nhà</dt>
+                    <dd class="col-7">@Model.AreaName</dd>
+                    <dt class="col-5 text-muted">Loại phòng</dt>
+                    <dd class="col-7">@(Model.RoomTypeName ?? "—")</dd>
+                    <dt class="col-5 text-muted">Kỳ đăng ký</dt>
+                    <dd class="col-7">@Model.PeriodName</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold"><i class="bi bi-clipboard-data"></i> Điều khoản tài chính</div>
+            <div class="card-body">
+                <div class="row g-3 text-center">
+                    <div class="col-6">
+                        <div class="text-muted small">Thời hạn</div>
+                        <div class="fw-semibold">@Model.StartDate.ToString("dd/MM/yyyy") - @Model.EndDate.ToString("dd/MM/yyyy")</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-muted small">Tiền thuê / tháng</div>
+                        <div class="fw-semibold text-primary">@Model.MonthlyRent.ToString("N0") đ</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-muted small">Tiền đặt cọc</div>
+                        <div class="fw-semibold">@Model.DepositAmount.ToString("N0") đ</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-muted small">Ngày ký</div>
+                        <div class="fw-semibold">@(Model.SignedAt.HasValue ? Model.SignedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "Chưa ký")</div>
+                    </div>
+                </div>
+
+                @if (Model.ApprovedAt.HasValue)
+                {
+                    <div class="small text-muted mt-3">
+                        Duyệt bởi @(Model.ApprovedByName ?? "—") lúc @Model.ApprovedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                }
+
+                @if (Model.TerminatedAt.HasValue)
+                {
+                    <div class="alert alert-danger small mt-3 mb-0">
+                        <i class="bi bi-x-circle"></i>
+                        Chấm dứt ngày @Model.TerminatedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm").
+                        Lý do: @Model.TerminationReason
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-receipt"></i> Hóa đơn ban đầu</span>
+                <span class="text-muted small">@Model.Invoices.Count hóa đơn</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã</th>
+                            <th>Loại</th>
+                            <th>Kỳ</th>
+                            <th class="text-end">Số tiền</th>
+                            <th>Hạn</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Invoices.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-3">Chưa có hóa đơn</td>
+                            </tr>
+                        }
+                        @foreach (var invoice in Model.Invoices)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@invoice.InvoiceCode</td>
+                                <td>@invoice.InvoiceTypeName</td>
+                                <td>@invoice.BillingMonth</td>
+                                <td class="text-end">@invoice.Amount.ToString("N0") đ</td>
+                                <td>@invoice.DueDate.ToString("dd/MM/yyyy")</td>
+                                <td><span class="badge @InvoiceBadge(invoice.Status)">@InvoiceStatusName(invoice.Status)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (canTerminate)
+{
+    <div class="modal fade" id="terminateModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form asp-action="Terminate" asp-route-id="@Model.Id" method="post" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-x-circle"></i> Chấm dứt hợp đồng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">
+                        Hợp đồng @Model.ContractCode sẽ chuyển sang trạng thái <strong>Đã chấm dứt</strong>.
+                        @if (Model.Status == ContractStatus.Active)
+                        {
+                            <span>Phòng sẽ được giảm một chỗ ở.</span>
+                        }
+                    </p>
+                    <label class="form-label">Lý do <span class="text-danger">*</span></label>
+                    <textarea name="reason" class="form-control" rows="3" maxlength="500" required
+                              placeholder="VD: Sinh viên chuyển trường..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger">Chấm dứt</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (canRenew)
+{
+    <div class="modal fade" id="renewModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form asp-action="Renew" asp-route-id="@Model.Id" method="post" class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-arrow-repeat"></i> Gia hạn hợp đồng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">
+                        Hợp đồng @Model.ContractCode sẽ chuyển sang <strong>Đã gia hạn</strong> và một hợp đồng mới
+                        ở trạng thái <strong>Chờ ký</strong> được tạo cho cùng phòng.
+                        Ngày bắt đầu mới phải từ @Model.EndDate.ToString("dd/MM/yyyy") trở đi và trong kỳ
+                        (đến @Model.PeriodEndDate.ToString("dd/MM/yyyy")).
+                    </p>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Ngày bắt đầu mới <span class="text-danger">*</span></label>
+                            <input type="date" name="startDate" value="@renewStart" class="form-control" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Ngày kết thúc mới <span class="text-danger">*</span></label>
+                            <input type="date" name="endDate" value="@renewEnd" class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Tiền thuê / tháng (VNĐ)</label>
+                            <input type="number" name="monthlyRent" value="@Model.MonthlyRent" min="0" step="1000" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Gia hạn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

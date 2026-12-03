@@ -1,0 +1,26 @@
+# Never send host build outputs into the image: Windows-generated project.assets.json
+# contains absolute paths (e.g. VS fallback folders) that break restore/publish in Linux containers.
+**/bin/
+**/obj/
+**/out/
+**/publish/
+**/TestResults/
+
+.git/
+.gitignore
+.dockerignore
+.vs/
+.idea/
+.vscode/
+.github/
+
+*.sln
+*.slnx
+*.user
+*.suo
+
+logs/
+*.log
+
+docker/certs/
+docker/.env

@@ -1,0 +1,509 @@
+MỤC LỤC
+DANH MỤC CÁC KÝ HIỆU VÀ CHỮ VIẾT TẮT	iv
+DANH MỤC CÁC BẢNG BIỂU	v
+DANH MỤC SƠ ĐỒ HÌNH	v
+MỞ ĐẦU	1
+1. Tính cấp thiết của đề tài	1
+2. Mục đích nghiên cứu	1
+3. Đối tượng và phạm vi nghiên cứu	2
+4. Nội dung nghiên cứu	2
+5. Phương pháp nghiên cứu, kỹ thuật sử dụng	3
+6. Ý nghĩa khoa học và thực tiễn của đề tài	3
+7. Bố cục của đề tài	3
+CHƯƠNG I.	4
+QUẢN LÝ KÝ TÚC XÁ ONLINE: NHỮNG LÝ LUẬN VÀ THỰC TRẠNG QUẢN LÝ KÝ TÚC XÁ.	4
+1.1. Cơ sở lý luận về quản lý ký túc xá online	4
+1.1.1. Khái niệm	4
+1.1.2. Cấu trúc của hệ thống quản lý KTX online	4
+1.1.2.1. Hạ tầng công nghệ thông tin	4
+1.1.2.2. Tài nguyên thông tin số	5
+1.1.2.3. Nguồn nhân lực	5
+1.2. Vai trò của quản lý KTX online trong hoạt động của Trường Đại học Thành Đông	5
+1.2.1. Khái quát về trường ĐH Thành Đông	5
+1.2.2. Khái quát về việc quản lý KTX online trường ĐH Thành Đông	6
+1.2.3. Ý nghĩa của việc quản lý KTX online trường ĐH Thành Đông	7
+CHƯƠNG II. THỰC TRẠNG CÔNG TÁC XÂY DỰNG HỆ THỐNG QUẢN LÝ KTX TRƯỜNG ĐẠI HỌC THÀNH ĐÔNG	8
+2.1. Hạ tầng công nghệ thông tin	8
+2.1.1. Phần cứng	8
+2.1.2. Phần mềm	8
+2.1.2.1. ASP.Net MVC 5	9
+2.1.2.2. Bootstrap	9
+2.1.2.3. HTML và CSS	10
+2.1.2.4. Hệ Quản trị CSDL SQL 2019	10
+2.2. Tài nguyên cần thiết	11
+2.2.1. Quy mô của hệ thống	11
+2.2.2. Trang thiết bị và phần mềm cần thiết.	11
+2.2.3. Quy trình quản lý ktx online	11
+2.2.4. Giá trị pháp lý hệ thống quản lý ktx online	12
+2.3. Xác lập quyền truy cập tài nguyên số tại hệ thống	12
+2.5. Hệ thống các chức năng trong quản lý ktx online	12
+2.5.1. Chức năng chính của hệ thống	12
+2.5.1.1. Mô tả các ký hiệu	12
+2.5.1.2. Chức năng tổng quát	15
+2.5.1.3. Sơ đồ chức năng Admin	16
+2.5.1.4. Sơ đồ chức năng ban quản lý KTX	16
+2.5.1.5. Sơ đồ chức năng sinh viên	17
+2.5.1.7. Usecase chức năng đăng nhập	17
+2.5.1.8. Usecase Quản lý phòng	17
+2.5.1.9. Usecase Quản lý khu	18
+2.5.1.10. Usecase Quản lý ban quản lý KTX	18
+2.5.1.11. Usecase Quản lý hợp đồng	18
+2.5.1.12. Usecase Quản lý thời gian đăng ký	19
+2.5.1.13. Usecase Sinh viên đăng ký	19
+2.5.1.14. Usecase tìm kiếm	19
+2.5.1.15. Biểu đồ hoạt động	20
+2.5.1.9. Biểu đồ hoạt động thêm mới khu	20
+2.5.1.16. Biểu đồ hoạt động cập nhật khu	20
+2.5.1.17. Biểu đồ hoạt động xóa khu	21
+2.5.1.18. Biểu đồ hoạt động Duyệt hợp đồng	21
+2.5.1.19. Biểu đồ hoạt động xóa hợp đồng	22
+2.5.1.20. Biểu đồ hoạt động đăng ký phòng	22
+2.5.2. Sơ đồ liên kết các bảng cơ sở dữ liệu	23
+2.5.2. Một số giao diện chính của hệ thống	23
+2.5.3. Hướng dẫn người sử dụng	27
+2.5.4. Hướng dẫn quản trị Admin, ban quản lý KTX	29
+CHƯƠNG III. PHƯƠNG HƯỚNG, KIẾN NGHỊ VÀ GIẢI PHÁP HOÀN THIỆN XÂY DỰNG HỆ THỐNG QUẢN LÝ KTX ONLINE	31
+3.1. Phương hướng	31
+3.1.1. Giai đoạn 1	31
+3.1.2. Giai đoạn 2	31
+3.2. Kiến nghị	31
+3.3. Giải pháp hoàn thiện xây dựng hệ thống quản lý ktx online	31
+3.3.1. Đào tạo và nâng cao chất lượng	31
+3.3.2. Hướng dẫn và đào tạo người dùng tin	32
+TÀI LIỆU THAM KHẢO	34
+PHỤ LỤC	35
+DANH MỤC CÁC KÝ HIỆU VÀ CHỮ VIẾT TẮT
+
+
+DANH MỤC CÁC BẢNG BIỂU
+Bảng 2. 1 : Bảng các ký hiệu trong UML	19
+Bảng 2. 2: Danh sách các tác nhân	19
+Bảng 2. 3. Danh sách các Usecae chính	20
+
+DANH MỤC SƠ ĐỒ HÌNH
+Hình 2. 1. Mô hình MVC (Model-View-Controller)	9
+Hình 2. 2. Sơ đồ chức năng tổng quát của hệ thống quản lý KTX online	15
+Hình 2. 3. Sơ đồ chức năng Admin	16
+Hình 2. 4. Sơ đồ chức năng ban quản lý KTX	16
+Hình 2. 5. Sơ đồ chức năng sinh viên	17
+Hình 2. 6. Usecase đăng nhập	17
+Hình 2. 7. Usecase quản lý phòng	17
+Hình 2. 8. Usecase Quản lý khu	18
+Hình 2. 9. Usecase quản lý ban quản lý KTX	18
+Hình 2. 10. Usecase quản lý hợp đồng	18
+Hình 2. 11. Quản lý thời gian đăng ký	19
+Hình 2. 12. Usecase sinh viên đăng ký	19
+Hình 2. 13. Usecase tìm kiếm của sinh viên	19
+Hình 2. 14. Biểu đồ hoạt động thêm mới khu	20
+Hình 2. 15. Biểu đồ hoạt động cập nhật khu	20
+Hình 2. 16. Biểu đồ hoạt động xóa khu	21
+Hình 2. 17. Biểu đồ hoạt động duyệt hợp đồng	21
+Hình 2. 18. Biểu đồ hoạt động xóa hợp đồng	22
+Hình 2. 19. Biểu đồ hoạt động đăng ký phòng	22
+Hình 2. 20. Sơ đồ liên kết các bảng cơ sở dữ liệu	23
+Hình 2. 21. Giao diện trang đăng nhập Admin	23
+Hình 2. 22. Giao diện trang quản trị Admin	24
+Hình 2. 23: Giao diện quản lý sinh viên	25
+Hình 2. 24: Giao diện ban quản lý KTX	25
+Hình 2. 25: Trang quản lý hợp đồng	26
+Hình 2. 26: Giao diện trang quản lý loại hóa đơn	26
+Hình 2. 27: Giao diện quản lý thời hạn đăng ký	26
+Hình 2. 28: Giao diện trang quản lý hóa đơn điện nước	27
+Hình 2. 29: Trang đăng nhập của sinh viên	27
+Hình 2. 30. Giao diện Đăng nhập tài khoản thành viên	28
+Hình 2. 31. Giao diện tìm kiếm phòng	28
+Hình 2. 32: Đăng nhập tài khoản quản trị	29
+Hình 2. 33: Giao diện trang quản lý sinh viên	29
+Hình 2. 34: Giao diện quản lý ban quản lý KTX	30
+
+
+
+
+
+MỞ ĐẦU
+1. Tính cấp thiết của đề tài
+Trong thời đại 4.0, với sự phát triển mạnh mẽ của công nghệ và sự thay đổi nhanh chóng các mô hình giáo dục đã làm cho công tác quản lý ký túc xá trở thành một vấn đề cấp thiết. Các cơ sở giáo dục đại học không chỉ phải đối mặt với số lượng sinh viên tăng nhanh mà còn với sự thay đổi trong nhu cầu sống, học tập của sinh viên. Ký túc xá không chỉ không chỉ là nơi ở mà còn là không gian phát triển toàn diện của sinh viên. Tuy nhiên, hiện nay công tác quản lý ký túc xá vẫn gặp nhiều thách thức, đặc biệt trong việc ứng dụng công nghệ vào quản lý. Đại học Thành Đông một trong những Trường Đại học có số lượng sinh viên gia tăng vô cùng cao. Chính vì thế việc áp dụng mô hình quản lý thủ công tốn rất nhiều thời gian và gây khó khăn cho sinh viên cũng như người quản lý. 
+Hiện nay sinh viên đều có xu hướng tìm kiếm các dịch vụ tiện ích và hỗ trợ công nghệ trong tất cả các lĩnh vục cuộc sống. Điều này khiến KTX truyền thống không thể đáp ứng kịp thời, dẫn đến sự không hài lòng và mấu thuẫn.
+Vì vậy việc áp dụng quản lý ký túc xá online có thể giúp nâng cao hiệu quả vận hành, giảm thiểu chi phí, tăng cường sự minh bạch trong việc điìu phối các hoạt động trong ký túc xa. Hơn nữa, trong thời đại số, việc thu thập và phân tích dữ liệu từ sinh viên sẽ giupsc các cơ sở giáo dục đưa ra các giải pháp nhanh chóng và chính xác để cải thiện chất lượng dịch vụ, từ đó đáp ứng tốt hơn các nhu cầu và mong muốn của sinh viên.
+Do đó hệ thống quản lý ký túc xá trong thời đại 4.0 không chỉ là yêu cầu cấp thiết để nâng cao chất lượng môi trường sống của sinh viên mà còn là yếu tố quyết định giúp cơ sở giáo dục nói chung và Trường đại Học Thành Đông bắt kịp với sự phát triển nhanh chóng của xã hội, đảm bảo cung cấp một môi trường học tập và sinh hoạt hiện đại, an toàn và tiện nghi.
+2. Mục đích nghiên cứu
+Tìm hiểu đánh giá nhằm ứng dụng công nghệ hiện đại, đặc biệt là nền tảng trực tuyến, vào công tác quản lý ký túc xá để nâng cao hiệu quả vận hành, tăng cường sự tiện lợi cho sinh viên và đảm bảo môi trường sống an toàn, hiện đại. Tiến hành khảo sát thực trạng của Ban quản lý cũng như sinh viên Trường Đại học Thành Đông về nhu cầu cũng như sự tiện lợi của việc quản lý ký túc xá. Nhằm đưa ra những kiến nghị về việc quản lý ký túc xá để cải thiện quy trình quản lý, tối ưu hóa nguồn lực và nâng cao chất lượng cuộc sóng, học tập của sinh viên trong môi trường Đại học Thành Đông giúp hiện đại hóa và tiện nghi hơn.
+3. Đối tượng và phạm vi nghiên cứu
+Đối tượng: Nhân viên quản lý ký túc xá, sinh viên, cơ sở giáo dục Trường Đại học Thành Đông, và các hệ thống quản lý ký túc xá online hiện nay
+Phạm vi: Không gian nghiên cứu KTX Trường Đại học Thành Đông, lĩnh vực công nghệ tập trung công nghệ thông tin nền tàng trực tuyến, quản lý dịch vụ sinh viên nhằm hỗ trợ phản hồi của sinh viên nâng cao chất lượng của sinh viên.
+ 4. Nội dung nghiên cứu
+ Đề tài bao gồm ba phần chính như sau:
+- Nghiên cứu cơ sở lý thuyết của việc xây dựng quản lý ktx online
++ Khái niệm và vai trò của ký túc xá: Giải thích về tầm quan trọng của ký túc xá đối với sinh viên trong môi trường giáo dục đại học.
++ Các yếu tố ảnh hưởng đến công tác quản lý ký túc xá: Nghiên cứu các yếu tố nhu cầu sinh viên, sự tham gia các bên liên quan, và các yếu tố công nghệ, pháp lý, xã hội.
+- Nghiên cứu về thực tiễn một số hệ thống quản lý ký túc xá  trong và ngoài nước
+- Xây dựng hệ thống quản lý ký túc xá online
++ Quản lý ký túc xá online được xây dựng trên các cơ sở các quy định và  thực tiễn được nghiên cứu thông qua tài liệu và khảo sát thực tế.
+Nội dung 1 : Xác định lộ trình triển khai
+	+ Nghiên cứu và phân tích mô hình quản lý ký túc xá Trường Đại học Thành Đông
+	+ Xây dựng cơ sở dữ liệu cần thiết
+	+ Biên soạn tài liệu
+	+ Xác định các tiêu chí theo quy định cần thiết và lộ trình đánh giá chất lượng hoạt động của công tác quản lý ktx online
+Nội dung 2 : Xác lập triển khai cụ thể các đối tượng truy cập
+	+ Đối tượng truy cập hệ thống 
+	+ Xác định các đối tượng truy cập
+	+ Quy định pháp lý.
+Nội dung 3 : Giải pháp công nghệ 
+	+ ASP.net MVC 5
+	+ JavaScript, HTML, CSS.
+         + Hệ quản trị cơ sở dữ liệu SQL Server 2019
+Nội dung 4: Kiểm thử hệ thống, viết tài liệu sử dụng hướng dẫn
+	+ Chạy kiểm thử hệ thống quản lý ký túc xá online
++ Viết báo cáo
+5. Phương pháp nghiên cứu, kỹ thuật sử dụng
++ Phương pháp nghiên cứu, tìm hiểu tài liệu, các bài báo khoa học, website, văn bản,…..
++ Phương pháp tiến hành: Khảo sát lên mô hình theo quy định pháp lý và mô hình Trường Đại học Thành Đông, thiết kế sản phẩm, chạy kiểm thử hệ thống dưới sự vận hành người quản lý và sinh viên.
++ Phương pháp chuyên gia: Lấy ý kiến chuyên gia để kiểm thử để hoàn thiện và nâng cao sản phẩm nghiên cứu.
+6. Ý nghĩa khoa học và thực tiễn của đề tài
+- Ý nghĩa khoa học: Mở rộng kiến thức về ứng dụng công nghệ trong quản lý giáo dục trong bối cảnh số hóa, phát triển được lý thuyết quản lý trong môi trường đại học áp dụng công nghệ hiện đại vào việc cải tiến các quy trình quản lý trong các tổ chức giáo dục Đại học. Khám phá mở rộng tìm hiểu các công nghệ phục vụ xây dựng hệ thống như công nghệ lập trình MVC5, ngôn ngữ lập trình C#, Javascript, hệ quản trị bảo mật cơ sở dữ liệu SQL Server. Nhăm tạo ra sản phẩm giúp phục vụ tốt cho việc quản lý KTX tại Trường Đại học Thành Đông.
+- Ý nghĩa thực tiễn: sản phẩm nghiên cứu nhằm cải thiện chất lượng dịch vụ sinh viên nâng cao tính thuận tiện, tạo ra được một môi trường sống chất lượng và thoải mái cho sinh viên. Tối ưu hóa quy trình quản lý và giảm thiểu chi phí, nâng cao hiệu quả sư dụng nguồn lực, đáp ứng xu hướng chuyển dổi số trong giáo dục đáp ứng nhu cầu sinh viên trong môi trường số hóa, nâng cao hiệu quả công tác quản lý nâng cao khả năng phản hồi nhanh chóng đối với các yêu cầu và phản hồi của sinh viên
+7. Bố cục của đề tài
+ Đề tài gồm 3 chương cụ thể như sau:
+Chương 1: Quản lý ký túc xá online: lý luận và thực trạng quản lý ký túc xá
+Chương 2: Giải pháp và ứng dụng công nghệ hệ thống quản lý ký túc xá online vào Trường Đại học Thành Đông 
+Chương 3: Phương hướng, kiến nghị và giải pháp hoàn thiện xây dựng hệ thống quản lý ký túc xá online.
+CHƯƠNG I. 
+QUẢN LÝ KÝ TÚC XÁ ONLINE: NHỮNG LÝ LUẬN VÀ THỰC TRẠNG QUẢN LÝ KÝ TÚC XÁ.
+Nội dung trong chương đề cập đến các khái niệm và những vấn đề lý luận liên quan đến việc quản lý ký túc xá những vấn đề đang đối mặt với nhiều thách thức. Từ đó có giải pháp xây dựng hệ thống quản lý ký túc xá online ở Trường Đại học Thành Đông.
+1.1. Cơ sở lý luận về quản lý ký túc xá online
+1.1.1. Khái niệm
+Ký túc xá online là mô hình quản lý ký túc xá sử dụng các công nghệ số, ứng dụng phần mềm và các hệ thống trực tuyến để thực hiện các hoạt động quản lý ký túc xá. Mô hình này giúp tối ưu hóa các quy trình quản lý, từ việc đăng ký, cung cấp các dịch vụ hỗ trợ sinh viên và các nền tảng giao tiếp giữa sinh viên và bộ phận quản lý ký túc xá.
+Quản lý ký túc xá online không chỉ đơn giản là sử dụng phầm mềm để theo dõi các hoạt động đăng ký và quản lý phòng ở. Nó còn bao gồm việc ứng dụng các công nghệ tiên tiến như hệ thống thanh toán online, đăng ký phòng trao đổi trực tuyến giúp sinh viên dễ dàng tương tác. Hệ thống giúp cải thiện quy trình quản lý, tăng cường tính minh bạch, đảm bảo an ninh, giảm thiếu chi phí và tăng cường sự hài lòng của sinh viên. Các hệ thống quản lý trực tuyến giúp quản lý chặt chẽ các công tác như đăng ký chỗ ở, thu phí, cung cấp dịch vụ, quản lý an ninh và các yêu cầu của sinh viên.
+Các yếu tố cơ bản của hệ thống quản lý ký túc xá online:
+Hệ thống đăng ký trực tuyến cho sinh viên
+Hệ thống quản lý theo dõi yêu cầu, đăng ký, thanh toán của sinh viên.
+Hệ thống thông báo các yêu cầu cho sinh viên.
+Hệ thống tra cứu tìm kiếm của sinh viên.
+1.1.2. Cấu trúc của hệ thống quản lý KTX online
+1.1.2.1. Hạ tầng công nghệ thông tin
+Quản lý KTX online là kết quả của ứng dụng các thành tựu của CNTT vào hoạt động quản lý KTX. Vì vậy, hạ tầng CNTT được coi là những yếu tố quan trọng cấu thành nên hệ thống quản lý.
+- Phần cứng: bao gồm máy chủ, hệ thống mạng, thiết bị đầu cuối.
++ Máy chủ: Để lưu trữ và xử lý dữ liệu.
++ Hệ thống mạng: Đảm bảo mạng nội bộ (LAN) và internet hoạt động ổn định, với băng thông đủ lớn để phục vụ nhiều người dùng đồng thời.
++ Thiết bị đầu cuối: Bao gồm máy tính, máy tính bảng hoặc smartphone để sinh viên và quản lý có thể truy cập hệ thống.
+- Phần mềm: là một hệ thống quản lý bao gồm các tính năng và thực hiện các công việc chính của quản lý và đăng ký yêu cầu của sinh viên.
++ Quản lý thông tin sinh viên: Lưu trữ dữ liệu cá nhân, hồ sơ, hợp đồng ở ký túc.
++ Quản lý phòng ở: Theo dõi tình trạng phòng, đặt phòng, và quản lý tình trạng trống.
++ Thanh toán trực tuyến: Tích hợp thanh toán online.
++ Hỗ trợ yêu cầu: Xử lý yêu cầu sửa chữa, bảo trì hoặc các yêu cầu hỗ trợ khác.
+1.1.2.2. Tài nguyên thông tin số
+	Tài nguyên thông tin số cho quản lý ký túc xá online bao gồm các dữ liệu ký túc xá, dữ liệu vận hành. Hệ thống quản lý cơ sở dữ liệu, giao diện người dùng tích hợp.
+1.1.2.3. Nguồn nhân lực
+	Một hệ thống quản lý KTX online đóng vai trò quan trọng trong việc quản lý ký túc xá (KTX) online, quyết định hiệu quả vận hành, chất lượng dịch vụ, và trải nghiệm của sinh viên. Một hệ thống quản lý KTX online dù hiện đại đến đâu cũng cần sự hỗ trợ từ đội ngũ nhân sự để đảm bảo hoạt động trơn tru. Tầm quan trọng của nguồn nhân lực được thể hiện qua các khía cạnh.
++ Đội ngũ nhân viên cần có kỹ năng sử dụng và vận hành các phần mềm quản lý KTX online.
+1.2. Vai trò của quản lý KTX online trong hoạt động của Trường Đại học Thành Đông
+1.2.1. Khái quát về trường ĐH Thành Đông
+- Tên trường: Trường Đại học Thành Đông, viết tắt: ĐHTĐ
+- Tên tiếng Anh: Thanh Dong University, viết tắt: TDU
+- Cơ quan/Bộ chủ quản: Bộ Giáo dục và Đào tạo.
+- Địa chỉ Trường: Số 3, Vũ Công Đán, phường Tứ Minh, thành phố Hải Dương.
+- Số điện thoại liên hệ: 02203 680 186 - 02203 680 222.
+- Số fax: 02203 559 666. Website: thanhdong.edu.vn; 
+- Email: phongdaotao@thanhdong.edu.vn 
+- Năm thành lập trường: Ngày 17 tháng 09 năm 2009, theo Quyết định số 1489/QĐ-TTg của Thủ tướng Chính phủ.
+- Thời gian bắt đầu đào tạo khoá thứ nhất: Tháng 10 năm 2010.
+- Thời gian cấp bằng tốt nghiệp cho khoá thứ nhất: Năm 2013 (Hệ liên thông).
+- Loại hình trường: Tư thục
+Lịch sử phát triển
+Trường Đại học Thành Đông (TDU) được thành lập theo Quyết định số 1489/QĐ-TTg ngày 17/9/2009 của Thủ tướng Chính phủ, là trường đại học tư thục đầu tiên của tỉnh Hải Dương. Đến nay, Nhà trường đã được Bộ Giáo dục và Đào tạo cho phép đào tạo 25 ngành ở trình độ đại học, 06 ngành ở trình độ thạc sĩ, 01 ngành ở trình độ tiến sĩ. 
+Sứ mạng
+	Trường Đại học Thành Đông có sứ mạng đào tạo nguồn nhân lực chất lượng cao, tổ chức nghiên cứu khoa học và chuyển giao công nghệ vào thực tiễn sản xuất, phục vụ sự nghiệp công nghiệp hóa, hiện đại hóa đất nước nói chung và tỉnh Hải Dương nói riêng.
+Tầm nhìn
+	Đến năm 2030, Trường Đại Thành Đông trở thành trường đại học đào tạo theo định hướng ứng dụng, chất lượng cao; có uy tín trong nước và khu vực; nằm trong top 10 các trường đại học tư thục Việt Nam. 
+Giá trị cốt lõi:
+Năng động, trí tuệ, trách nhiệm.
+Triết lý giáo dục
+Chủ động học tập, kiến tạo tương lai.
+ Mục tiêu
+Xây dựng Trường Đại học Thành Đông trở thành trường đại học định hướng ứng dụng chất lượng cao, có uy tín trong nước và khu vực về lĩnh vực đào tạo. Giúp Trường tăng cường hiệu quả quản lý, cải thiện trải nghiệm sinh viên, và nâng cao tính minh bạch. Hệ thống còn tạo kênh kết nối hiệu quả giữa nhà trường và sinh viên, thúc đẩy hình ảnh chuyên nghiệp và tiên tiến của trường, từ đó khẳng định uy tín và thu hút thêm sinh viên tiềm năng trong và ngoài nước.
+1.2.2. Khái quát về việc quản lý KTX online trường ĐH Thành Đông
+Là một đơn vị phục vụ cho nhu cầu giáo dục – đào tạo và nghiên cứu khoa học, Hệ thống quản lý KTX online được bàn giao cho bộ phận phòng Quản lý chính trị - Công tác sinh viên. Phòng quản lý hệ thống có chức năng và nhiệm vụ: 
+Chức năng chính là quản lý hệ thống, người đăng ký, quản lý phòng ở ktx, và quản lý các vật tư trong phòng, yêu cầu của các sinh viên.
+Nhiệm vụ:
+Quản lý thông tin sinh viên: Lưu trữ, cập nhật và quản lý dữ liệu cá nhân, hồ sơ lưu trú của sinh viên. 
+Quản lý phòng ở và cơ sở vật chất: Cập nhật tình trạng phòng và thông tin cơ sở vật chất đi kèm
+Phân bố phòng hợp lý dựa trên nhu cầu và quy định.
+Hỗ trợ đăng ký và thanh toán cho sinh viên
+Xử lý các yêu cầu bảo của sinh viên. 
+Cơ sở vật chất: Trường Đại học Thành Đông đã đầu tư đầy đủ cơ sở vật chất và trang thiết bị lắp đặt phục vụ cho sinh viên ở trong ktx. Các tiện ích hỗ trợ như hệ thống mạng wifi phủ sóng toàn bộ KTX, đảm bảo kết nối Internet ổn định, khu vực nhà ăn, bãi đỗ xe chung khu vực gửi xe an toàn với hệ thống camera giám sát. Hệ thống môi trường xanh khuôn viên xanh mát với cây cối và không gian thoáng đãng cho sinh viên thư giãn. Khu vực thể dục thể thao cho sinh viên ngoài trời.
+1.2.3. Ý nghĩa của việc quản lý KTX online trường ĐH Thành Đông
+Hiện nay, xây dựng hệ thống quản lý ktx online tại Trường Đại học Thành Đông mang nhiều ý nghĩa quan trọng, không chỉ trong công tác quản lý mà còn trong việc nâng cao chất lượng dịch vụ và trải nghiệm của sinh viên. Hiện đại hóa chuyên nghiệp quản lý chuyển đổi từ các phương pháp thủ công sang hệ thống quản lý số hóa
+Trong sự nghiệp đổi mới giáo dục và đào tạo chung của cả nước, giáo dục và đào tạo đại học đóng vai trò hết sức quan trọng, đóng góp hiệu quả vào công cuộc xây dựng, bảo vệ và phát triển đất nước. Trường ĐH Thành Đông với hơn 10 năm thành lập, xây dựng và phát triển đã có nhiều thăng trầm, nhiều lúc tưởng chừng như phải “bỏ cuộc” với bao khó khăn, thách thức nhưng rồi lại tự mình thay đổi, tự mình vươn lên đứng vững và phát triển. 
+Việc áp dụng quản lý KTX online tại Trường Đại học Thành Đông góp phần xấy dựng một môi trườn sống tích cực bằng cách tăng cường an ninh và bảo mật thông tin, đảm bảo môi trường sống trong lành, tiện nghi và thân thiện. Điều này không chỉ nâng cao chất lượng sinh hoạt và học tập của sinh viên mà còn thúc đẩy hình ảnh và uy tín của nhà trường. Việc ứng dụng công nghệ quản lý hiện đại khẳng định vị thế tiên tiến của nhà trường trong hệ thống giáo dục, tạo ấn tượng tốt với sinh viên và phụ huynh, từ đó thu hút thêm sinh viên trong và ngoài nước, đóng góp vào sự phát triển bền vững của nhà trường.
+CHƯƠNG II. THỰC TRẠNG CÔNG TÁC XÂY DỰNG HỆ THỐNG QUẢN LÝ KTX TRƯỜNG ĐẠI HỌC THÀNH ĐÔNG 
+2.1. Hạ tầng công nghệ thông tin
+Hệ thống quản lý KTX online ứng dụng công nghệ thông tin vào quản lý, với hạ tầng CNTT gồm phần cứng, phần mềm, và hệ thống mạng, đảm bảo vận hành ổn định và hiệu quả.
+2.1.1. Phần cứng
++ Máy chủ (Server): Lưu trữ dữ liệu, xử lý thông tin và đảm bảo hoạt động liên tục của hệ thống. Có thể sử dụng máy chủ vật lý hoặc máy chủ đám mây.
++ Máy tính và thiết bị đầu cuối: Bao gồm máy tính để bàn, laptop, hoặc máy tính bảng dành cho đội ngũ quản lý và nhân viên sử dụng.
++ Thiết bị mạng: Bộ định tuyến (router), bộ chuyển mạch (switch), và hệ thống wifi đảm bảo kết nối mạng ổn định.
++ Thiết bị lưu trữ: Ổ cứng hoặc hệ thống lưu trữ đám mây để sao lưu dữ liệu quan trọng.
++ Thiết bị bảo mật: Hệ thống UPS (nguồn điện liên tục), tường lửa phần cứng, và các thiết bị bảo vệ chống mất dữ liệu.
+2.1.2. Phần mềm
+Đối với Nhà trường, việc xây dựng hệ thống quản lý ktx online không chỉ là một phần nhiệm vụ của công tác chuyển đổi số cơ sở giáo dục, mà còn là nhiệm vụ quan trọng trong việc xây dựng môi trường giáo dục hiện đại, sáng tạo và hiệu quả. 
+Nhà trường vẫn còn đang áp dụng những phương thức quản lý bằng giấy tờ vì thế ảnh hưởng rất nhiều đến thời gian và kinh phí. Vì thế việc hệ thống quản lý ktx online được áp dụng là vô cùng cần thiết để đáp ứng được nhu cầu sinh viên và số lượng sinh viên ngày càng tăng lên của nhà Trường.
+Các thành phần và chức năng chính của hệ thống.
++ Quản lý sinh viên
++ Quản lý phòng
++ Quản lý yêu cầu
++ Giao diện người dùng (cung cấp cổng thông tin đăng ký, và ứng dụng di động giúp sinh viên người dùng có thể thao tác mọi nơi)
++ Bảo mật hệ thống quản lý quyền truy cập.
+Hệ thống quản lý được bố trí trên giao diện web và được phân quyền cho các tài khoản người dùng. Về giao diện được thiết kế phù hợp với nhiều người dùng.
+Hệ thống quản lý KTX online Đại học Thành Đông đang được xây dựng bởi một số phần mềm như sau:
+2.1.2.1. ASP.Net MVC 5
+Hệ thống ASP.NET MVC 5 là một framework phát triển ứng dụng web mạnh mẽ của Microsoft, dựa trên mô hình MVC (Model-View-Controller), giúp tách biệt logic nghiệp vụ, giao diện, và điều hướng. Framework này hỗ trợ các tính năng hiện đại như Attribute Routing, Razor View Engine, tích hợp Bootstrap, lập trình bất đồng bộ (Async), và quản lý người dùng thông qua Identity Framework. Với kiến trúc rõ ràng, khả năng mở rộng, hiệu năng cao và cộng đồng hỗ trợ lớn, ASP.NET MVC 5 mang lại ưu điểm vượt trội trong việc xây dựng các ứng dụng web động, dễ bảo trì và tương thích với nhiều công nghệ khác như Entity Framework hay Web API, phù hợp cho các dự án yêu cầu cao về hiệu suất và khả năng mở rộng.
+
+
+
+Hình 2. 1. Mô hình MVC (Model-View-Controller)
+2.1.2.2. Bootstrap
+Bootstrap là một framework HTML, CSS, và JavaScript mã nguồn mở, được phát triển bởi Twitter, giúp lập trình viên dễ dàng thiết kế giao diện web hiện đại, tương thích với nhiều thiết bị (responsive). Với thư viện phong phú, Bootstrap cung cấp các thành phần giao diện sẵn có như nút, biểu mẫu, thanh điều hướng, và bảng, giúp tăng tốc quá trình phát triển. Ưu điểm nổi bật của Bootstrap bao gồm khả năng tương thích tốt trên các trình duyệt, hỗ trợ responsive mạnh mẽ, dễ dàng tùy chỉnh theo nhu cầu, và tích hợp nhanh chóng với các dự án. Ngoài ra, cộng đồng lớn và tài liệu phong phú giúp lập trình viên dễ dàng học hỏi và sử dụng hiệu quả.
+2.1.2.3. HTML và CSS
+- HTML thực chất là từ viết tắt của "HyperText Markup Language", nghĩa là ngôn ngữ đánh dấu siêu văn bản. Trong đó, Hypertext (siêu văn bản) là một đoạn text bất kỳ nhưng có chứa link đến một nguồn thông tin khác (như một đoạn văn bản, một địa chỉ website, hình ảnh, âm thanh…). Một tập tin HTML được hình thành từ các phần tử HTML, trong đó nó đã được quy định bởi các cặp thẻ (gọi là tag), và lưu dưới dạng đuôi mở rộng là .html hay .htm. Ngôn ngữ đánh dấu này sẽ là cầu nối của sự giao tiếp giữa người dùng và trình duyệt, giúp trình duyệt hiểu được cách thức hiển thị trang web. 
+HTML định nghĩa cấu trúc và nội dung của trang web, như văn bản, hình ảnh, và liên kết, trong khi CSS đảm nhiệm vai trò định kiểu và làm đẹp giao diện, từ màu sắc, font chữ đến bố cục và hiệu ứng. Sự kết hợp giữa HTML và CSS mang lại nhiều ưu điểm nổi bật như cú pháp đơn giản, dễ học, tương thích với mọi trình duyệt và thiết bị, hỗ trợ thiết kế responsive, và dễ dàng mở rộng với các công nghệ khác. Ngoài ra, HTML và CSS giúp tối ưu hóa hiệu suất trang web, mang lại trải nghiệm trực quan và thân thiện cho người dùng.
+2.1.2.4. Hệ Quản trị CSDL SQL 2019
+SQL Server 2019 là một hệ quản trị cơ sở dữ liệu (HQT CSDL) mạnh mẽ do Microsoft phát triển, được thiết kế để lưu trữ, quản lý và xử lý dữ liệu một cách hiệu quả. Đây là nền tảng tiên tiến hỗ trợ từ các ứng dụng nhỏ lẻ đến hệ thống doanh nghiệp lớn, phù hợp với cả môi trường tại chỗ (on-premises) và đám mây (cloud). SQL Server 2019 cung cấp các công cụ mạnh mẽ cho việc quản lý dữ liệu, phân tích, và tích hợp dữ liệu lớn từ nhiều nguồn khác nhau. Bao gồm các tính năng chính:
+Quản lý dữ liệu lớn (Big Data Clusters): Tích hợp Apache Spark và HDFS để xử lý và phân tích dữ liệu lớn.
+Xử lý truy vấn thông minh (Intelligent Query Processing): Tăng tốc độ và hiệu quả của các truy vấn.
+Bảo mật cao: Hỗ trợ Always Encrypted, Row-Level Security, và Data Masking để bảo vệ dữ liệu nhạy cảm.
+Tích hợp đa dạng: Kết nối dễ dàng với các hệ quản trị cơ sở dữ liệu khác và tích hợp phân tích dữ liệu bằng Python hoặc R.
+Hiệu năng cao: Sử dụng công nghệ In-Memory OLTP và Columnstore Index để tối ưu hóa xử lý dữ liệu.
+
+2.2. Tài nguyên cần thiết
+2.2.1. Quy mô của hệ thống
+Với quy mô và tính đa dạng của môi trường đại học, hệ thống quản lý ktx online đóng góp vài trò cần thiết trong nhà Trường.
+2.2.2. Trang thiết bị và phần mềm cần thiết.
+Hiện tại nhà Trường đã và đang đáp ứng đủ các trang thiết bị cần thiết để hoạt động ổn định an toàn và hiệu quả mang lại lợi ích tối đa cho sinh viên và ban quản lý ký túc xá.
+Phần cứng đã đáp ứng đủ về hệ thống mạng và máy chủ, các thiết bị đầu cuối.
+Nhân lực quản lý trực tiếp cũng đã có nhiều kiến thức về công nghệ thông tin có thể sử dụng trực tiếp phần mềm.
+Phần mềm quản lý ktx onlune cũng đã đáp ứng phù hợp nhu cầu quản lý nghiệp vụ phù hợp ktx của nhà Trường.
+2.2.3. Quy trình quản lý ktx online
+- Bước 1: Đăng ký và quản lý ktx online
+  	+ Sinh viên tạo tài khoản và đăng ký trên hệ thống thông qua website cung cấp đầy đủ thông tin cá nhân, liên hệ.
+	+ Phê duyệt hồ sơ: Quản lý ktx kiểm tra và phê duyệt hồ sơ đăng ký.
+Bước 2: Đặt phòng và phân bổ phòng
++ Sinh viên xem danh sách phòng trên hệ thống và chọn phòng phù hợp
++ Phân bổ phòng: Quản lý phê duyệt yêu cầu đặt phòng, đảm bảo phân bổ phòng phù hợp với nhu cầu của sinh viên.
++ Cập nhật trạng thái phòng: Hệ thống tự động cập nhật trạng thái phòng trống hoặc đang sử dụng.
+Bước 3: Thanh toán
++ Tạo hóa đơn thuê phòng cho sinh viên ở ngắn hạn 
++ Gửi thông tin tiền điện nước cho sinh viên trong ktx
+Bước 4: Quản lý cơ sở vật chất
++ Theo dõi tình trạng phòng: Cập nhật thông tin cơ sở vật chất, tình trạng hư hỏng cần bảo trì.
++ Yêu cầu sửa chữa của sinh viên
++ Xử lý yêu cầu: Ban quản lý tiếp nhận và xử lý yêu cầu của sinh viên và phân công đội bảo trì phù hợp.
+ - Bước 5: Gửi thông báo và quản lý thông tin
++ Thông báo từ ban quản lý sẽ gửi tới gmail của sinh viên thông tin gmail của sinh viên đăng ký
++ Sinh viên tra cứu được tin tức mới ở trên trang website.
++ Sinh viên có thể gửi yêu cầu đề xuất để cải tiền hệ thống hơn.
+2.2.4. Giá trị pháp lý hệ thống quản lý ktx online
+Hệ thống quản lý KTX online có giá trị pháp lý khi được triển khai và vận hành đúng theo các quy định pháp luật hiện hành, đảm bảo tính minh bạch, an toàn và tuân thủ các quy định liên quan đến giao dịch điện tử, bảo mật dữ liệu, và quản lý hành chính. Dưới đây là các khía cạnh cụ thể:
++ Tuân thủ lịch giao dịch điện tử hệ thống quản lý ktx online được vận hành trên nền tàng số hóa và các giao dịch điện tử được công nhận pháp lý theo Luật giao dịch điện tử 2005 tại Việt Nam
++ Quản lý thông tin và dữ liệu cá nhân
++ Hợp đồng điện tử
++ Công nhận dữ liệu số hóa.
+2.3. Xác lập quyền truy cập tài nguyên số tại hệ thống
+Để tổ chức phục vụ, nhóm nghiên cứu đã tiến hành phân chia đối tượng và xác định rõ các chính sách truy cập hệ thống, trong đó: 
+- Đối tượng truy cập: Đối tượng truy cập hệ thống gồm ban quản lý ktx và các đối tượng sinh viên có nhu cầu tìm hiểu đăng ký ở ktx.
+2.5. Hệ thống các chức năng trong quản lý ktx online
+2.5.1. Chức năng chính của hệ thống
+2.5.1.1. Mô tả các ký hiệu 
+Các chức năng của hệ thống sẽ được biểu diễn bởi biểu đồ Use case. Biểu đồ use case là loại lược đồ ghi chức năng của hệ thống dưới góc nhìn của người sử dụng. Biểu đồ use case gồm các Actor và các use case và mối quan hệ giữa chúng.
+Chức năng của use case là:
+Nắm bắt các yêu cầu của hệ thống, định nghĩa phạm vi chức năng
+Giao tiếp giữa các bên liên quan
+Quản lý tiến độ hệ thống
+Hỗ trợ kiểm thử hệ thống, dự đoán xử lý tình huống bất thường
+Bảng mô tả ký hiệu
+Bảng 2. 1. Bảng các ký hiệu trong UML
+
+                         
+* Danh sách Actor
+Actor (tác nhân) là một thực thể đóng vai trò tương tác với hệ thống, tác nhân có thể là người sử dụng hệ thống hoặc một hệ thống khác. Mỗi tác nhân có một vai trò nhất định đối với các use case mà nó tương tác. 
+Bảng 2. 2: Danh sách các tác nhân
+
+* Danh sách các Usecase chính
+Bảng 2. 3. Danh sách các Usecae chính
+
+2.5.1.2. Chức năng tổng quát
+
+
+Hình 2. 2. Sơ đồ chức năng tổng quát của hệ thống quản lý KTX online
+
+2.5.1.3. Sơ đồ chức năng Admin
+
+	Hình 2. 3. Sơ đồ chức năng Admin
+
+2.5.1.4. Sơ đồ chức năng ban quản lý KTX
+
+Hình 2. 4. Sơ đồ chức năng ban quản lý KTX
+2.5.1.5. Sơ đồ chức năng sinh viên
+
+Hình 2. 5. Sơ đồ chức năng sinh viên
+2.5.1.7. Usecase chức năng đăng nhập 
+
+Hình 2. . Usecase đăng nhập 
+
+2.5.1.8. Usecase Quản lý phòng
+
+Hình 2. . Usecase quản lý phòng
+2.5.1.9. Usecase Quản lý khu
+
+Hình 2. . Usecase Quản lý khu
+2.5.1.10. Usecase Quản lý ban quản lý KTX
+
+Hình 2. . Usecase quản lý ban quản lý KTX
+
+2.5.1.11. Usecase Quản lý hợp đồng
+
+Hình 2. . Usecase quản lý hợp đồng
+
+2.5.1.12. Usecase Quản lý thời gian đăng ký
+
+Hình 2. . Quản lý thời gian đăng ký
+2.5.1.13. Usecase Sinh viên đăng ký
+
+Hình 2. . Usecase sinh viên đăng ký
+2.5.1.14. Usecase tìm kiếm
+
+Hình 2. . Usecase tìm kiếm của sinh viên
+
+2.5.1.15. Biểu đồ hoạt động
+2.5.1.9. Biểu đồ hoạt động thêm mới khu
+
+Hình 2. 14. Biểu đồ hoạt động thêm mới khu
+
+2.5.1.16. Biểu đồ hoạt động cập nhật khu
+
+Hình 2. . Biểu đồ hoạt động cập nhật khu
+2.5.1.17. Biểu đồ hoạt động xóa khu
+
+Hình 2. . Biểu đồ hoạt động xóa khu
+2.5.1.18. Biểu đồ hoạt động Duyệt hợp đồng
+
+Hình 2. . Biểu đồ hoạt động duyệt hợp đồng
+2.5.1.19. Biểu đồ hoạt động xóa hợp đồng
+
+Hình 2. . Biểu đồ hoạt động xóa hợp đồng
+2.5.1.20. Biểu đồ hoạt động đăng ký phòng
+
+Hình 2. . Biểu đồ hoạt động đăng ký phòng
+2.5.2. Sơ đồ liên kết các bảng cơ sở dữ liệu
+Hình 2. 20. Sơ đồ liên kết các bảng cơ sở dữ liệu
+
+2.5.2. Một số giao diện chính của hệ thống
+* Giao diện trang chủ đăng nhập Admin
+
+Hình 2. 21. Giao diện trang đăng nhập Admin
+* Giao diện trang quản trị của Admin
+
+
+Hình 2. 22. Giao diện trang quản trị Admin
+* Giao diện trang quản lý sinh viên
+
+
+Hình 2. : Giao diện quản lý sinh viên
+* Trang quản lý ban quản lý KTX
+
+
+Hình 2. : Giao diện ban quản lý KTX
+* Giao diện ban quản lý KTX
+
+Hình 2. : Trang quản lý hợp đồng
+* Giao diện trang quản lý loại hóa đơn
+
+Hình 2. : Giao diện trang quản lý loại hóa đơn
+* Giao diện trang quản lý thời hạn đăng ký
+
+Hình 2. : Giao diện quản lý thời hạn đăng ký
+*  Giao diện trang quản lý hóa đơn điện nước
+
+Hình 2. : Giao diện trang quản lý hóa đơn điện nước
+*  Giao diện trang sinh viên
+
+Hình 2. : Trang đăng nhập của sinh viên
+
+2.5.3. Hướng dẫn người sử dụng
+* Đăng ký tài khoản sinh viên
+ 	Người dùng sinh viên sẽ đăng ký tài khoản sử dụng để đăng ký phòng ở
+Bước 1: Người dùng sinh viên truy cập website click nút đăng ký
+
+
+Hình 2. 30. Giao diện Đăng nhập tài khoản thành viên
+Bước 2: Nhập thông tin để đăng kí tài khoản gồm: TK đăng nhập gồm msv, và mật khẩu, địa chỉ gmail, số điện thoại và diện chính sách của sinh viên
+Với tài khoản được duyệt sinh viên có thể đăng ký phòng ở và gửi yêu cầu cũng như nhận được yêu cầu từ ban quản lý.
+* Tìm kiếm phòng ở
+Bước 1: Chọn tìm kiếm lựa chọn các thông tin và ấn nút tìm kiếm
+
+Hình 2. 31. Giao diện tìm kiếm phòng
+Bước 2: Lựa chọn thông tin ktx
+Bước 3: Tên khu, tầng mong muốn, loại phòng và các dịch vụ
+Bước 4: Nhấn chọn tìm kiếm
+Bước 5: Hiển thị kết quả và nhấn vào phòng mong muốn đăng ký.
+2.5.4. Hướng dẫn quản trị Admin, ban quản lý KTX
+* Đăng nhập tài khoản để quản trị (Có thể là tài khoản của Admin hoặc tài khoản của ban quản lý KTX)
+
+Hình 2. 32: Đăng nhập tài khoản quản trị
+* Chọn các chức năng phù hợp theo từng nhu cầu.
+Quản lý sinh viên
+
+Hình 2. 33: Giao diện trang quản lý sinh viên
+* Quản lý ban quản lý ktx
+Quản trị viên sẽ tạo tài khoản ban quản lý ktx và quản lý được thông tin của ban quản lý.
+
+Hình 2. 34: Giao diện quản lý ban quản lý KTX
+
+CHƯƠNG III. PHƯƠNG HƯỚNG, KIẾN NGHỊ VÀ GIẢI PHÁP HOÀN THIỆN XÂY DỰNG HỆ THỐNG QUẢN LÝ KTX ONLINE 
+3.1. Phương hướng
+3.1.1. Giai đoạn 1
+- Hệ thống quản lý ktx online sẽ phục vụ nhu cầu của sinh mọi thời điểm.
+- Mọi thông tin đăng ký, yêu cầu của sinh viên được áp dụng trên hệ thống.
+3.1.2. Giai đoạn 2
+- Đảm bảo cập nhật được đầy đủ thông tin phòng ở trong ktx.
+- Cập nhật được số lượng sinh viên
+- Đảm bảo mọi lúc hệ thống luôn ổn định để sinh viên và người quản lý có thể truy cập theo dõi.
+- Đảm bảo thông tin của sinh viên đầy đủ để có thể gửi thông tin thanh toán đến cho sinh viên.
+3.2. Kiến nghị
+Để cải thiện và triển khai hiệu quả hệ thống quản lý KTX online tại Trường Đại học Thành Đông, cần tập trung nâng cấp hạ tầng công nghệ thông tin với máy chủ mạnh, hệ thống mạng ổn định và wifi phủ sóng toàn bộ khu vực KTX. Phần mềm quản lý nên được thiết kế đơn giản, thân thiện, tích hợp tính năng thanh toán trực tuyến, đồng thời hỗ trợ ứng dụng di động để tăng tiện ích cho sinh viên. Nhà trường cần tăng cường bảo mật dữ liệu với mã hóa SSL, chống xâm nhập, và phân quyền truy cập rõ ràng. Việc đào tạo đội ngũ quản lý và tổ chức các buổi hướng dẫn sinh viên sử dụng hệ thống là rất cần thiết, cùng với việc thường xuyên thu thập ý kiến phản hồi để cải tiến phù hợp. Ngoài ra, tích hợp công cụ phân tích dữ liệu và báo cáo sẽ giúp ban quản lý tối ưu hóa việc phân bổ phòng và dự đoán nhu cầu. Triển khai thử nghiệm hệ thống trước khi áp dụng rộng rãi, cùng kế hoạch nâng cấp định kỳ, sẽ đảm bảo hệ thống hoạt động hiệu quả, góp phần nâng cao chất lượng dịch vụ KTX và hình ảnh chuyên nghiệp của nhà trường. 
+3.3. Giải pháp hoàn thiện xây dựng hệ thống quản lý ktx online
+Nhằm hoàn thiện Hệ thống quản lý KTX online trường ĐH Thành Đông trong thời gian tới, nhóm nghiên cứu đề xuất một số giải pháp như sau:
+3.3.1. Đào tạo và nâng cao chất lượng 
+Để hoàn chỉnh được hệ thống quản lý KTX online đáp ứng nhu cầu người sử dụng, Nhà trường cần:
++ Áp dụng hệ thống công nghệ thông tin phù hợp nhằm xác định và ổn định hệ thống mạng.
++ Đào tạo và triển khai hướng dẫn sử dụng hệ thống công nghệ thông tin cho sinh viên và người quản lý sử dụng.
+3.3.2. Hướng dẫn và đào tạo người dùng tin
++ Tạo các video và hướng dẫn để sinh viên và người quản lý có thể học tập và hướng dẫn.
++ Biên soạn tài liệu hướng dẫn để cung cấp cho sinh viên và người quản lý đề có thể sử lý các tình huống cần thiết.
++ Tổ chức buổi hướng dẫn giúp sinh viên và người quản lý nắm bắt được cách sử dụng hệ thống.
+
+
+
+
+
+KẾT LUẬN
+	Hệ thống quản lý KTX online tại Trường Đại học Thành Đông là một bước tiến quan trọng trong việc hiện đại hóa và nâng cao hiệu quả quản lý ký túc xá. Với việc ứng dụng các thành tựu công nghệ thông tin, hệ thống không chỉ tự động hóa các quy trình như đăng ký phòng, thanh toán, và quản lý cơ sở vật chất mà còn đảm bảo tính minh bạch, an toàn, và thuận tiện cho cả sinh viên lẫn ban quản lý.
+	Hệ thống góp phần xây dựng môi trường sống hiện đại, tiện nghi và thân thiện, giúp sinh viên tập trung vào học tập và phát triển toàn diện. Đồng thời, nó cũng hỗ trợ nhà trường trong việc tối ưu hóa tài nguyên, phân tích dữ liệu để đưa ra các quyết định quản lý hiệu quả.
+	Với sự phát triển không ngừng, hệ thống quản lý KTX online khẳng định vai trò quan trọng trong việc nâng cao chất lượng dịch vụ, góp phần xây dựng hình ảnh chuyên nghiệp, hiện đại của Trường Đại học Thành Đông trong hệ thống giáo dục quốc gia. Đây không chỉ là công cụ quản lý hiệu quả mà còn là minh chứng cho sự đổi mới, sáng tạo và cam kết của nhà trường trong việc mang lại lợi ích tối ưu cho sinh viên và cộng đồng.
+
+
+TÀI LIỆU THAM KHẢO
+[1]. Trần Minh Hoàng (2021). "Ứng dụng công nghệ thông tin trong quản lý ký túc xá sinh viên." Tạp chí Giáo dục Việt Nam.
+[2] Nguyễn Đức Thắng (2020). "Hệ thống quản lý ký túc xá trực tuyến: Giải pháp cho quản lý hiện đại." Tạp chí Công nghệ thông tin.
+[3]. Nguyễn Văn Ngọc (2020). Hệ thống thông tin quản lý. Nhà xuất bản Giáo dục Việt Nam.
+[4]. Lê Quang Huy (2018). Phát triển ứng dụng web hiện đại với ASP.NET MVC. Nhà xuất bản Khoa học và Kỹ thuật.
+[5]. Nguyễn Thị Lan Hương (2019). Quản lý cơ sở dữ liệu và ứng dụng. Nhà xuất bản Đại học Quốc gia Hà Nội.
+Nguồn tài liệu Internet:
+[1]. Microsoft Learn: https://learn.microsoft.com, Tài liệu hướng dẫn phát triển ứng dụng web sử dụng ASP.NET MVC, SQL Server, và các công nghệ liên quan.
+[2]. MySQL Documentation: https://dev.mysql.com/doc/, Hướng dẫn chi tiết về sử dụng MySQL trong quản lý cơ sở dữ liệu.
+[3]. Hệ thống quản lý KTX Đại học Quốc gia TP.HCM: https://vnuhcm.edu.vn
+
+
+
+PHỤ LỤC
+PHIẾU ĐIỀU TRA
+

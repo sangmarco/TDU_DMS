@@ -1,0 +1,348 @@
+@model BillingDetailsViewModel
+@{
+    ViewData["Title"] = "Hóa đơn " + Model.Invoice.InvoiceCode;
+    var invoice = Model.Invoice;
+    var remaining = invoice.Amount - invoice.PaidAmount;
+
+    string BadgeClass(InvoiceStatus status) => status switch
+    {
+        InvoiceStatus.Paid => "bg-success",
+        InvoiceStatus.Partial => "bg-info text-dark",
+        InvoiceStatus.Overdue => "bg-danger",
+        InvoiceStatus.Cancelled => "bg-secondary",
+        _ => "bg-warning text-dark"
+    };
+
+    string MethodName(string? method) => method switch
+    {
+        "Cash" => "Tiền mặt",
+        "BankTransfer" => "Chuyển khoản",
+        "VNPAY" => "VNPAY",
+        "MoMo" => "MoMo",
+        "QRCode" => "QR Code",
+        _ => method ?? "—"
+    };
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-receipt"></i> @invoice.InvoiceCode</h1>
+        <div class="mt-2">
+            <span class="badge @BadgeClass(invoice.Status)">@invoice.Status.ToDisplayName()</span>
+            @if (invoice.IsOverdue && invoice.Status != InvoiceStatus.Overdue)
+            {
+                <span class="badge bg-danger ms-1">Quá hạn</span>
+            }
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Danh sách</a>
+        <a asp-action="DownloadReceipt" asp-route-id="@invoice.Id" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-pdf"></i> Phiếu thu
+        </a>
+        @if (Model.CanRecordMeter)
+        {
+            <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#meterModal">
+                <i class="bi bi-speedometer"></i> Ghi chỉ số
+            </button>
+        }
+        @if (Model.CanPay)
+        {
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#payModal">
+                <i class="bi bi-cash-coin"></i> Ghi nhận thanh toán
+            </button>
+        }
+        @if (Model.CanCancel)
+        {
+            <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                <i class="bi bi-x-circle"></i> Hủy
+            </button>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase small mb-3">Thông tin hóa đơn</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Sinh viên</div>
+                        <div class="fw-semibold">@invoice.StudentName</div>
+                        <div class="small text-muted">@invoice.StudentCode • @invoice.StudentClassName</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="small text-muted">Phòng</div>
+                        <div class="fw-semibold">@(invoice.RoomNumber ?? "—")</div>
+                        <div class="small text-muted">@invoice.AreaName</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="small text-muted">Hợp đồng</div>
+                        <div class="fw-semibold">@(invoice.ContractCode ?? "—")</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="small text-muted">Loại phí</div>
+                        <div class="fw-semibold">@invoice.InvoiceTypeName</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="small text-muted">Kỳ thu</div>
+                        <div class="fw-semibold">@invoice.BillingMonth</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="small text-muted">Hạn thanh toán</div>
+                        <div class="fw-semibold @(invoice.IsOverdue ? "text-danger" : "")">
+                            @invoice.DueDate.ToLocalTime().ToString("dd/MM/yyyy")
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="small text-muted">Ngày tạo</div>
+                        <div>@invoice.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</div>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(invoice.Notes))
+                    {
+                        <div class="col-12">
+                            <div class="small text-muted">Ghi chú</div>
+                            <div>@invoice.Notes</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted text-uppercase small mb-3">Số tiền</h6>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Tổng hóa đơn</span>
+                    <span class="fw-semibold">@invoice.Amount.ToString("N0") đ</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Đã thanh toán</span>
+                    <span class="fw-semibold text-success">@invoice.PaidAmount.ToString("N0") đ</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between fs-5">
+                    <span class="fw-semibold">Còn lại</span>
+                    <span class="fw-bold @(remaining > 0 ? "text-danger" : "text-success")">@remaining.ToString("N0") đ</span>
+                </div>
+                @if (invoice.PaidAt.HasValue)
+                {
+                    <div class="small text-muted mt-3">
+                        Thanh toán lúc @invoice.PaidAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        qua @MethodName(invoice.PaymentMethod)
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(invoice.TransactionId))
+                    {
+                        <div class="small text-muted">Mã giao dịch: @invoice.TransactionId</div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Chi tiết khoản thu</div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nội dung</th>
+                            <th class="text-end">SL</th>
+                            <th class="text-end">Đơn giá</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (invoice.Details.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    @(invoice.Amount > 0 ? "Hóa đơn không có chi tiết (khoản thu cố định)" : "Chưa ghi chỉ số")
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var detail in invoice.Details)
+                        {
+                            <tr>
+                                <td>
+                                    <div>@detail.Description</div>
+                                    <div class="small text-muted">
+                                        @detail.RecordedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                        @if (!string.IsNullOrWhiteSpace(detail.RecordedByName))
+                                        {
+                                            <span> • @detail.RecordedByName</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="text-end">@detail.Quantity.ToString("0.##")</td>
+                                <td class="text-end">@detail.UnitPrice.ToString("N0") đ</td>
+                                <td class="text-end fw-semibold">@detail.Amount.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Lịch sử giao dịch</div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã giao dịch</th>
+                            <th>Phương thức</th>
+                            <th class="text-end">Số tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (invoice.Transactions.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Chưa có giao dịch</td>
+                            </tr>
+                        }
+                        @foreach (var tx in invoice.Transactions)
+                        {
+                            <tr>
+                                <td class="small">@tx.TransactionCode</td>
+                                <td class="small">@MethodName(tx.PaymentMethod)</td>
+                                <td class="text-end">@tx.Amount.ToString("N0") đ</td>
+                                <td><span class="badge bg-light text-dark">@tx.Status.ToDisplayName()</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.CanRecordMeter)
+{
+    <div class="modal fade" id="meterModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="post" asp-action="RecordMeter" asp-route-id="@invoice.Id" class="modal-content">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Ghi chỉ số @invoice.InvoiceTypeName</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Chỉ số cũ</label>
+                            <input type="number" step="0.01" min="0" name="OldIndex" class="form-control" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Chỉ số mới</label>
+                            <input type="number" step="0.01" min="0" name="NewIndex" class="form-control" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Đơn giá (để trống dùng giá mặc định)</label>
+                            <input type="number" step="0.01" min="0" name="UnitPrice" class="form-control"
+                                   placeholder="@invoice.InvoiceTypeUnit" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-warning">Lưu chỉ số</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (Model.CanPay)
+{
+    <div class="modal fade" id="payModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="post" asp-action="ConfirmPayment" asp-route-id="@invoice.Id" class="modal-content">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Ghi nhận thanh toán</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3 small text-muted">Số tiền còn lại: <strong>@remaining.ToString("N0") đ</strong></div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Số tiền</label>
+                            <input type="number" step="1" min="1" max="@remaining" name="Amount"
+                                   value="@remaining" class="form-control" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Phương thức</label>
+                            <select name="PaymentMethod" class="form-select" required>
+                                <option value="Cash">Tiền mặt</option>
+                                <option value="BankTransfer">Chuyển khoản</option>
+                                <option value="VNPAY">VNPAY</option>
+                                <option value="MoMo">MoMo</option>
+                                <option value="QRCode">QR Code</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Mã giao dịch (tùy chọn)</label>
+                            <input name="TransactionId" class="form-control" maxlength="100" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Ghi chú (tùy chọn)</label>
+                            <input name="Notes" class="form-control" maxlength="500" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success">Xác nhận</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+@if (Model.CanCancel)
+{
+    <div class="modal fade" id="cancelModal" tabindex="-1">
+        <div class="modal-dialog">
+            <form method="post" asp-action="Cancel" asp-route-id="@invoice.Id" class="modal-content">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Hủy hóa đơn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Hóa đơn @invoice.InvoiceCode sẽ bị hủy và sinh viên sẽ nhận thông báo. Thao tác không thể hoàn tác.</p>
+                    <label class="form-label">Lý do (tùy chọn)</label>
+                    <input name="reason" class="form-control" maxlength="500" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger">Hủy hóa đơn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

@@ -1,0 +1,12 @@
+@model RoomFormViewModel
+@{
+    ViewData["Title"] = "Thêm phòng";
+}
+
+<h1 class="mb-4"><i class="bi bi-plus-circle"></i> Thêm phòng</h1>
+
+<partial name="_RoomForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

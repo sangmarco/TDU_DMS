@@ -1,0 +1,48 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/QLKTX.Admin/">
+    <Project Path="src/QLKTX.Admin/QLKTX.Admin/QLKTX.Admin.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Api/">
+    <Project Path="src/QLKTX.Api/QLKTX.Api/QLKTX.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Application/">
+    <Project Path="src/QLKTX.Application/QLKTX.Application/QLKTX.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Core/">
+    <Project Path="src/QLKTX.Core/QLKTX.Core/QLKTX.Core.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Infrastructure/">
+    <Project Path="src/QLKTX.Infrastructure/QLKTX.Infrastructure/QLKTX.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.Auth/">
+    <Project Path="src/QLKTX.Modules.Auth/QLKTX.Modules.Auth/QLKTX.Modules.Auth.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.Billing/">
+    <Project Path="src/QLKTX.Modules.Billing/QLKTX.Modules.Billing/QLKTX.Modules.Billing.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.Contract/">
+    <Project Path="src/QLKTX.Modules.Contract/QLKTX.Modules.Contract/QLKTX.Modules.Contract.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.Maintenance/">
+    <Project Path="src/QLKTX.Modules.Maintenance/QLKTX.Modules.Maintenance/QLKTX.Modules.Maintenance.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.Notification/">
+    <Project Path="src/QLKTX.Modules.Notification/QLKTX.Modules.Notification/QLKTX.Modules.Notification.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.Registration/">
+    <Project Path="src/QLKTX.Modules.Registration/QLKTX.Modules.Registration/QLKTX.Modules.Registration.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.Reporting/">
+    <Project Path="src/QLKTX.Modules.Reporting/QLKTX.Modules.Reporting/QLKTX.Modules.Reporting.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.Room/">
+    <Project Path="src/QLKTX.Modules.Room/QLKTX.Modules.Room/QLKTX.Modules.Room.csproj" />
+  </Folder>
+  <Folder Name="/src/QLKTX.Modules.System/">
+    <Project Path="src/QLKTX.Modules.System/QLKTX.Modules.System/QLKTX.Modules.System.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QLKTX.UnitTests/QLKTX.UnitTests.csproj" />
+  </Folder>
+</Solution>

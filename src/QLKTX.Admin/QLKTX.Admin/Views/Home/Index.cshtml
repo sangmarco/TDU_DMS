@@ -1,0 +1,233 @@
+﻿@model DashboardReportDto
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+    <span class="badge bg-primary fs-6">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Tổng phòng</h6>
+                        <h2 class="mb-0 text-primary">@Model.Occupancy.TotalRooms</h2>
+                    </div>
+                    <i class="bi bi-door-open fs-1 text-primary opacity-25"></i>
+                </div>
+                <a class="small text-decoration-none" asp-controller="Room" asp-action="Index">Xem danh sách</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Trống</h6>
+                        <h2 class="mb-0 text-success">@Model.Occupancy.Available</h2>
+                    </div>
+                    <i class="bi bi-check-circle fs-1 text-success opacity-25"></i>
+                </div>
+                <a class="small text-decoration-none" asp-controller="Room" asp-action="Index" asp-route-status="@((int)RoomStatus.Available)">Xem phòng trống</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Đang ở</h6>
+                        <h2 class="mb-0 text-info">@Model.Occupancy.Occupied</h2>
+                    </div>
+                    <i class="bi bi-people fs-1 text-info opacity-25"></i>
+                </div>
+                <a class="small text-decoration-none" asp-controller="Room" asp-action="Index" asp-route-status="@((int)RoomStatus.Occupied)">Xem phòng đang ở</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-1">Bảo trì</h6>
+                        <h2 class="mb-0 text-warning">@Model.Occupancy.Maintenance</h2>
+                    </div>
+                    <i class="bi bi-tools fs-1 text-warning opacity-25"></i>
+                </div>
+                <a class="small text-decoration-none" asp-controller="Room" asp-action="Index" asp-route-status="@((int)RoomStatus.Maintenance)">Xem phòng bảo trì</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Finance & Operations -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-cash-coin"></i> Tài chính tháng @Model.Finance.Month</h6>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="small text-muted">Đã phát hành</div>
+                        <div class="fs-5 fw-semibold">@Model.Finance.InvoicedAmount.ToString("N0") đ</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="small text-muted">Đã thu</div>
+                        <div class="fs-5 fw-semibold text-success">@Model.Finance.CollectedAmount.ToString("N0") đ</div>
+                    </div>
+                </div>
+                <div class="small text-muted mt-2">
+                    Tỷ lệ thu: @Model.Finance.CollectionRate% · Còn nợ @Model.Finance.TotalOutstanding.ToString("N0") đ
+                </div>
+                <a class="small text-decoration-none" asp-controller="Reports" asp-action="Revenue">Báo cáo doanh thu</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-exclamation-circle"></i> Công nợ</h6>
+                <div class="fs-3 fw-semibold text-danger">@Model.Finance.TotalOutstanding.ToString("N0") đ</div>
+                <div class="small text-muted mt-1">
+                    Quá hạn @Model.Finance.OverdueAmount.ToString("N0") đ (@Model.Finance.OverdueInvoices hóa đơn)
+                </div>
+                <a class="small text-decoration-none" asp-controller="Reports" asp-action="Receivables">Báo cáo công nợ</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-tools"></i> Sự cố bảo trì</h6>
+                <div class="d-flex gap-4">
+                    <div>
+                        <div class="small text-muted">Đang mở</div>
+                        <div class="fs-4 fw-semibold text-warning">@Model.Maintenance.Open</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Khẩn cấp</div>
+                        <div class="fs-4 fw-semibold text-danger">@Model.Maintenance.Urgent</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Hoàn thành tháng này</div>
+                        <div class="fs-4 fw-semibold text-success">@Model.Maintenance.CompletedThisMonth</div>
+                    </div>
+                </div>
+                <a class="small text-decoration-none" asp-controller="Maintenance" asp-action="Index">Danh sách yêu cầu</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+            <h6 class="mb-0"><i class="bi bi-bar-chart"></i> Tỷ lệ lấp đầy</h6>
+            <span class="fw-semibold">@Model.Occupancy.OccupancyRate% <span class="text-muted fw-normal">(@Model.Occupancy.TotalOccupancy / @Model.Occupancy.TotalCapacity chỗ)</span></span>
+        </div>
+        <div class="progress" style="height: 10px;">
+            <div class="progress-bar bg-success" role="progressbar" style="width: @Model.Occupancy.OccupancyRate%"
+                 aria-valuenow="@Model.Occupancy.OccupancyRate" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        <div class="small text-muted mt-2">
+            Sinh viên đang lưu trú: @Model.Students.ActiveStudents · Hợp đồng hiệu lực: @Model.Students.ActiveContracts · Phòng khóa: @Model.Occupancy.Locked
+        </div>
+    </div>
+</div>
+
+<!-- Revenue trend & quick actions -->
+<div class="row g-3">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-graph-up"></i> Doanh thu 6 tháng gần nhất</h5>
+                <a class="small text-decoration-none" asp-controller="Reports" asp-action="Revenue">Xem báo cáo</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kỳ</th>
+                                <th class="text-end">Đã phát hành</th>
+                                <th class="text-end">Đã thu</th>
+                                <th class="text-end">Hóa đơn</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.RevenueTrend.Count == 0)
+                            {
+                                <tr><td colspan="4" class="text-center text-muted py-3">Chưa có dữ liệu</td></tr>
+                            }
+                            @foreach (var point in Model.RevenueTrend)
+                            {
+                                <tr>
+                                    <td>@point.Period</td>
+                                    <td class="text-end">@point.InvoicedAmount.ToString("N0") đ</td>
+                                    <td class="text-end text-success">@point.CollectedAmount.ToString("N0") đ</td>
+                                    <td class="text-end">@point.PaidInvoiceCount/@point.InvoiceCount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Thao tác nhanh</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-controller="Room" asp-action="Create" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle"></i> Thêm phòng mới
+                    </a>
+                    <a asp-controller="Reports" asp-action="Occupancy" class="btn btn-outline-success">
+                        <i class="bi bi-pie-chart"></i> Báo cáo lấp đầy
+                    </a>
+                    <a asp-controller="Reports" asp-action="Receivables" class="btn btn-outline-warning">
+                        <i class="bi bi-exclamation-circle"></i> Báo cáo công nợ
+                    </a>
+                    <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-info">
+                        <i class="bi bi-graph-up"></i> Tổng quan báo cáo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+</style>

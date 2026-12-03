@@ -1,0 +1,12 @@
+@model QLKTX.Application.Rooms.DTOs.AreaRequest
+@{
+    ViewData["Title"] = "Thêm khu nhà";
+}
+
+<h1 class="mb-4"><i class="bi bi-plus-circle"></i> Thêm khu nhà</h1>
+
+<partial name="_AreaForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

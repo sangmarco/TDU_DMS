@@ -1,0 +1,131 @@
+# Build outputs
+bin/
+obj/
+out/
+publish/
+
+# IDE & Editor
+.vs/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# User secrets & Config
+appsettings.Local.json
+appsettings.*.local.json
+*.pfx
+*.p12
+*.key
+*.cert
+*.crt
+secrets.json
+.env
+.env.*
+!.env.example
+
+# Database
+*.mdf
+*.ldf
+*.sqlite
+*.db
+
+# Logs
+logs/
+*.log
+*.trace
+
+# Test results
+TestResults/
+test-results/
+playwright-report/
+coverage/
+*.trx
+*.coverage
+*.cobertura.xml
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+
+# Docker
+.docker/
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Azure
+.azure/
+
+# Node modules (for Playwright tests)
+tests/node_modules/
+tests/*.log
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Visual Studio
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.vcxproj.filters
+_UpgradeReport_Files/
+Backup*/
+UpgradeLog*.XML
+UpgradeLog*.htm
+ServiceFabricBackup/
+*.rptproj.bak
+
+# ReSharper
+_ReSharper*/
+*.ReSharper
+
+# JetBrains Rider
+.idea/
+
+# VS Code launch settings
+.vscode/launch.json
+
+# Local DB
+*.mdf
+*.ldf
+
+# Publication
+*.pubxml
+*.publishproj
+
+# Code coverage
+*.coverage
+*.coveragexml
+
+# Profiling
+*.profiler
+*.vspscc
+
+# MSBuild
+*.props
+*.targets
+
+# Custom
+*.bak
+*.backup
+*.old
+
+# Local dev TLS certificates (docker/nginx)
+docker/certs/
+# Node
+node_modules/
+dist/

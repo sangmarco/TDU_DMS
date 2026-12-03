@@ -1,0 +1,81 @@
+@model ContractCreateListViewModel
+@{
+    ViewData["Title"] = "Lập hợp đồng";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Hợp đồng</a></li>
+        <li class="breadcrumb-item active">Lập hợp đồng</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-plus-circle"></i> Lập hợp đồng</h1>
+        <span class="text-muted">Chọn đăng ký đã duyệt và chưa có hợp đồng hiệu lực</span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Sinh viên</th>
+                    <th>Kỳ đăng ký</th>
+                    <th>Phòng được xếp</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Candidates.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            Không có đăng ký đã duyệt nào chờ lập hợp đồng
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model.Candidates)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.StudentName</div>
+                            <div class="small text-muted">
+                                @item.StudentCode
+                                @if (!string.IsNullOrWhiteSpace(item.StudentClassName))
+                                {
+                                    <span> • @item.StudentClassName</span>
+                                }
+                            </div>
+                        </td>
+                        <td>
+                            <div>@item.PeriodName</div>
+                            <div class="small text-muted">
+                                @item.PeriodStartDate.ToString("dd/MM/yyyy") - @item.PeriodEndDate.ToString("dd/MM/yyyy")
+                            </div>
+                        </td>
+                        <td>
+                            @if (item.AssignedRoomId.HasValue)
+                            {
+                                <div>@item.AssignedRoomNumber</div>
+                                <div class="small text-muted">@item.AreaName</div>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Chưa phân phòng</span>
+                                <div class="small text-muted">Hệ thống sẽ tự xếp phòng khi lập</div>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Create" asp-route-registrationId="@item.RegistrationId" class="btn btn-sm btn-primary">
+                                <i class="bi bi-file-earmark-plus"></i> Lập hợp đồng
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

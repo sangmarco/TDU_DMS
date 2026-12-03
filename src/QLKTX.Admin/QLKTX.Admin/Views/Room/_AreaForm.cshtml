@@ -1,0 +1,49 @@
+@model QLKTX.Application.Rooms.DTOs.AreaRequest
+@{
+    var areaId = ViewData["AreaId"];
+    var isEdit = areaId != null;
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form asp-action="@(isEdit ? "AreaEdit" : "AreaCreate")" asp-route-id="@areaId" method="post">
+            <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Code" class="form-label">Mã khu nhà <span class="text-danger">*</span></label>
+                    <input asp-for="Code" class="form-control" placeholder="VD: A" />
+                    <span asp-validation-for="Code" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="Name" class="form-label">Tên khu nhà <span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control" placeholder="VD: Khu A - Nhà 5 tầng" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="SortOrder" class="form-label">Thứ tự hiển thị</label>
+                    <input asp-for="SortOrder" class="form-control" type="number" min="0" max="999" />
+                    <span asp-validation-for="SortOrder" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input asp-for="IsActive" class="form-check-input" />
+                        <label asp-for="IsActive" class="form-check-label">Đang hoạt động</label>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">Mô tả</label>
+                    <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> @(isEdit ? "Lưu thay đổi" : "Thêm khu nhà")
+                </button>
+                <a asp-action="AreaIndex" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>

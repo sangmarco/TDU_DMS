@@ -1,0 +1,178 @@
+@model OccupancyReportViewModel
+@{
+    ViewData["Title"] = "Báo cáo lấp đầy";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1><i class="bi bi-pie-chart"></i> Báo cáo lấp đầy</h1>
+        <p class="text-muted mb-0">Tỷ lệ sử dụng chỗ ở theo khu, loại phòng và trạng thái</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Tổng quan</a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Occupancy" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Kỳ đăng ký</label>
+                <select class="form-select" name="periodId">
+                    <option value="">Theo hợp đồng hiện tại (mặc định)</option>
+                    @foreach (var period in Model.Periods)
+                    {
+                        if (Model.PeriodId == period.Id)
+                        {
+                            <option value="@period.Id" selected>@period.Code - @period.Name</option>
+                        }
+                        else
+                        {
+                            <option value="@period.Id">@period.Code - @period.Name</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Xem báo cáo</button>
+                <a class="btn btn-outline-success" asp-action="Export" asp-route-type="occupancy" asp-route-format="excel"
+                   asp-route-periodId="@Model.PeriodId">
+                    <i class="bi bi-file-earmark-excel"></i> Excel
+                </a>
+                <a class="btn btn-outline-danger" asp-action="Export" asp-route-type="occupancy" asp-route-format="pdf"
+                   asp-route-periodId="@Model.PeriodId">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Tỷ lệ lấp đầy</h6>
+                <h3 class="mb-0 text-primary">@Model.Report.Summary.OccupancyRate%</h3>
+                <div class="small text-muted">@Model.Report.Summary.TotalOccupancy/@Model.Report.Summary.TotalCapacity chỗ</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Tổng phòng</h6>
+                <h3 class="mb-0">@Model.Report.Summary.TotalRooms</h3>
+                <div class="small text-muted">Trống @Model.Report.Summary.Available · Đang ở @Model.Report.Summary.Occupied</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Bảo trì</h6>
+                <h3 class="mb-0 text-warning">@Model.Report.Summary.Maintenance</h3>
+                <div class="small text-muted">Phòng đang bảo trì</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">Khóa</h6>
+                <h3 class="mb-0 text-secondary">@Model.Report.Summary.Locked</h3>
+                <div class="small text-muted">Phòng tạm khóa</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">Theo khu nhà</h5></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Khu</th>
+                                <th class="text-end">Phòng</th>
+                                <th class="text-end">Chỗ ở</th>
+                                <th class="text-end">Tỷ lệ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Report.ByArea.Count == 0)
+                            {
+                                <tr><td colspan="4" class="text-center text-muted py-3">Chưa có dữ liệu</td></tr>
+                            }
+                            @foreach (var area in Model.Report.ByArea)
+                            {
+                                <tr>
+                                    <td>@area.AreaName <span class="text-muted small">(@area.AreaCode)</span></td>
+                                    <td class="text-end">@area.TotalRooms</td>
+                                    <td class="text-end">@area.Occupancy/@area.Capacity</td>
+                                    <td class="text-end fw-semibold">@area.OccupancyRate%</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">Theo loại phòng</h5></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Loại phòng</th>
+                                <th class="text-end">Phòng</th>
+                                <th class="text-end">Chỗ ở</th>
+                                <th class="text-end">Tỷ lệ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Report.ByRoomType.Count == 0)
+                            {
+                                <tr><td colspan="4" class="text-center text-muted py-3">Chưa có dữ liệu</td></tr>
+                            }
+                            @foreach (var type in Model.Report.ByRoomType)
+                            {
+                                <tr>
+                                    <td>@type.Name <span class="text-muted small">(@type.Code)</span></td>
+                                    <td class="text-end">@type.TotalRooms</td>
+                                    <td class="text-end">@type.Occupancy/@type.Capacity</td>
+                                    <td class="text-end fw-semibold">@type.OccupancyRate%</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white"><h5 class="mb-0">Theo trạng thái phòng</h5></div>
+    <div class="card-body">
+        <div class="row g-3">
+            @foreach (var status in Model.Report.ByStatus)
+            {
+                <div class="col-md-3">
+                    <div class="border rounded p-3">
+                        <div class="text-muted small">@status.StatusName</div>
+                        <div class="fs-4 fw-semibold">@status.Count</div>
+                    </div>
+                </div>
+            }
+            @if (Model.Report.ByStatus.Count == 0)
+            {
+                <div class="col-12 text-center text-muted py-3">Chưa có dữ liệu</div>
+            }
+        </div>
+    </div>
+</div>

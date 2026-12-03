@@ -1,0 +1,87 @@
+@model BillingCreateViewModel
+@{
+    ViewData["Title"] = "Tạo hóa đơn";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-receipt-cutoff"></i> Tạo hóa đơn</h1>
+        <span class="text-muted">Lập hóa đơn thủ công cho sinh viên</span>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Danh sách</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="display:@(ViewData.ModelState.ErrorCount > 0 && !ViewData.ModelState.IsValid ? "block" : "none")"></div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="Form.StudentId" class="form-label">Sinh viên <span class="text-danger">*</span></label>
+                    <select asp-for="Form.StudentId" class="form-select">
+                        <option value="">-- Chọn sinh viên --</option>
+                        @foreach (var student in Model.Students)
+                        {
+                            <option value="@student.Id">@student.FullName (@student.StudentCode)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.StudentId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Form.ContractId" class="form-label">Hợp đồng (tùy chọn)</label>
+                    <select asp-for="Form.ContractId" class="form-select">
+                        <option value="">-- Không gắn hợp đồng --</option>
+                        @foreach (var contract in Model.Contracts)
+                        {
+                            <option value="@contract.Id">@contract.ContractCode - @contract.StudentName (P.@contract.RoomNumber)</option>
+                        }
+                    </select>
+                    <div class="form-text">Nếu chọn hợp đồng, sinh viên phải trùng với chủ hợp đồng và sẽ bỏ qua kiểm tra trùng hóa đơn.</div>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Form.InvoiceTypeId" class="form-label">Loại hóa đơn <span class="text-danger">*</span></label>
+                    <select asp-for="Form.InvoiceTypeId" class="form-select">
+                        <option value="">-- Chọn loại phí --</option>
+                        @foreach (var type in Model.Types)
+                        {
+                            <option value="@type.Id">@type.Name (@type.Unit)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.InvoiceTypeId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Form.BillingMonth" class="form-label">Tháng hóa đơn <span class="text-danger">*</span></label>
+                    <input asp-for="Form.BillingMonth" type="month" class="form-control" />
+                    <span asp-validation-for="Form.BillingMonth" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Form.DueDate" class="form-label">Hạn thanh toán <span class="text-danger">*</span></label>
+                    <input asp-for="Form.DueDate" type="date" class="form-control" />
+                    <span asp-validation-for="Form.DueDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Form.Amount" class="form-label">Số tiền (VNĐ) <span class="text-danger">*</span></label>
+                    <input asp-for="Form.Amount" type="number" step="1000" min="0" class="form-control" />
+                    <div class="form-text">Hóa đơn điện/nước có thể để 0 và ghi chỉ số sau.</div>
+                    <span asp-validation-for="Form.Amount" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="Form.Notes" class="form-label">Ghi chú</label>
+                    <input asp-for="Form.Notes" class="form-control" maxlength="500" placeholder="Ví dụ: Phạt vi phạm nội quy..." />
+                    <span asp-validation-for="Form.Notes" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Tạo hóa đơn</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

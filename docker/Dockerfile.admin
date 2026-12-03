@@ -1,0 +1,58 @@
+# Build stage
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copy project files
+COPY src/QLKTX.Core/QLKTX.Core/QLKTX.Core.csproj src/QLKTX.Core/QLKTX.Core/
+COPY src/QLKTX.Application/QLKTX.Application/QLKTX.Application.csproj src/QLKTX.Application/QLKTX.Application/
+COPY src/QLKTX.Infrastructure/QLKTX.Infrastructure/QLKTX.Infrastructure.csproj src/QLKTX.Infrastructure/QLKTX.Infrastructure/
+COPY src/QLKTX.Admin/QLKTX.Admin/QLKTX.Admin.csproj src/QLKTX.Admin/QLKTX.Admin/
+COPY src/QLKTX.Modules.Auth/QLKTX.Modules.Auth/QLKTX.Modules.Auth.csproj src/QLKTX.Modules.Auth/QLKTX.Modules.Auth/
+COPY src/QLKTX.Modules.Room/QLKTX.Modules.Room/QLKTX.Modules.Room.csproj src/QLKTX.Modules.Room/QLKTX.Modules.Room/
+COPY src/QLKTX.Modules.Registration/QLKTX.Modules.Registration/QLKTX.Modules.Registration.csproj src/QLKTX.Modules.Registration/QLKTX.Modules.Registration/
+COPY src/QLKTX.Modules.Contract/QLKTX.Modules.Contract/QLKTX.Modules.Contract.csproj src/QLKTX.Modules.Contract/QLKTX.Modules.Contract/
+COPY src/QLKTX.Modules.Billing/QLKTX.Modules.Billing/QLKTX.Modules.Billing.csproj src/QLKTX.Modules.Billing/QLKTX.Modules.Billing/
+COPY src/QLKTX.Modules.Maintenance/QLKTX.Modules.Maintenance/QLKTX.Modules.Maintenance.csproj src/QLKTX.Modules.Maintenance/QLKTX.Modules.Maintenance/
+COPY src/QLKTX.Modules.Notification/QLKTX.Modules.Notification/QLKTX.Modules.Notification.csproj src/QLKTX.Modules.Notification/QLKTX.Modules.Notification/
+COPY src/QLKTX.Modules.Reporting/QLKTX.Modules.Reporting/QLKTX.Modules.Reporting.csproj src/QLKTX.Modules.Reporting/QLKTX.Modules.Reporting/
+COPY src/QLKTX.Modules.System/QLKTX.Modules.System/QLKTX.Modules.System.csproj src/QLKTX.Modules.System/QLKTX.Modules.System/
+
+# Restore dependencies (SDK 8 không đọc được .slnx; restore trực tiếp project)
+RUN dotnet restore src/QLKTX.Admin/QLKTX.Admin/QLKTX.Admin.csproj
+
+# Copy all source code
+COPY src/ ./src/
+
+# Build and publish
+WORKDIR /src/src/QLKTX.Admin/QLKTX.Admin
+RUN dotnet publish -c Release -o /app/publish --no-restore
+
+# Runtime stage
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+WORKDIR /app
+
+# Install required packages
+RUN apt-get update && apt-get install -y \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+RUN groupadd -r qlktx && useradd -r -g qlktx qlktx
+
+# Copy published app
+COPY --from=build /app/publish ./
+
+# Create logs directory
+RUN mkdir -p logs && chown -R qlktx:qlktx logs
+
+USER qlktx
+
+# Expose port
+EXPOSE 8080
+
+# Health check (readiness: bao gồm kiểm tra kết nối database)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:8080/health/ready || exit 1
+
+# Entry point
+ENTRYPOINT ["dotnet", "QLKTX.Admin.dll"]

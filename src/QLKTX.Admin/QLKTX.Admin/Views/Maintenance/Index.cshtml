@@ -1,0 +1,157 @@
+@model MaintenanceListViewModel
+@{
+    ViewData["Title"] = "Bảo trì";
+    var requests = Model.Requests;
+
+    string StatusBadge(MaintenanceStatus status) => status switch
+    {
+        MaintenanceStatus.Submitted => "bg-warning text-dark",
+        MaintenanceStatus.Assigned => "bg-info text-dark",
+        MaintenanceStatus.InProgress => "bg-primary",
+        MaintenanceStatus.WaitingParts => "bg-secondary",
+        MaintenanceStatus.Completed => "bg-success",
+        MaintenanceStatus.Rejected => "bg-danger",
+        _ => "bg-dark"
+    };
+
+    string PriorityBadge(MaintenancePriority priority) => priority switch
+    {
+        MaintenancePriority.Urgent => "bg-danger",
+        MaintenancePriority.High => "bg-warning text-dark",
+        MaintenancePriority.Low => "bg-light text-dark",
+        _ => "bg-secondary"
+    };
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-tools"></i> Yêu cầu bảo trì</h1>
+        <span class="text-muted">Tổng cộng @requests.TotalCount yêu cầu</span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Trạng thái</label>
+                <select asp-for="Filter.Status" asp-items="Html.GetEnumSelectList<MaintenanceStatus>()" class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Ưu tiên</label>
+                <select asp-for="Filter.Priority" asp-items="Html.GetEnumSelectList<MaintenancePriority>()" class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Loại sự cố</label>
+                <input asp-for="Filter.Category" class="form-control" placeholder="Điện, nước..." />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <input asp-for="Filter.Search" class="form-control" placeholder="Mã YC, tiêu đề, SV, phòng..." />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Yêu cầu</th>
+                    <th>Sinh viên</th>
+                    <th>Phòng</th>
+                    <th>Ưu tiên</th>
+                    <th>Trạng thái</th>
+                    <th>Phụ trách</th>
+                    <th>Ngày gửi</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (requests.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Không có yêu cầu nào phù hợp</td>
+                    </tr>
+                }
+                @foreach (var item in requests.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.Title</div>
+                            <div class="small text-muted">@item.RequestCode • @item.Category</div>
+                        </td>
+                        <td>
+                            <div>@item.StudentName</div>
+                            <div class="small text-muted">@item.StudentCode</div>
+                        </td>
+                        <td>
+                            <div>@item.RoomNumber</div>
+                            <div class="small text-muted">@item.AreaName</div>
+                        </td>
+                        <td><span class="badge @PriorityBadge(item.Priority)">@item.PriorityName</span></td>
+                        <td><span class="badge @StatusBadge(item.Status)">@item.StatusName</span></td>
+                        <td class="small">@(item.AssigneeName ?? "Chưa phân công")</td>
+                        <td class="small">@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> Xem
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (requests.TotalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="small text-muted">Trang @requests.Page / @requests.TotalPages</span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(requests.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(requests.Page - 1)"
+                       asp-route-pageSize="15"
+                       asp-route-status="@Model.Filter.Status"
+                       asp-route-priority="@Model.Filter.Priority"
+                       asp-route-category="@Model.Filter.Category"
+                       asp-route-search="@Model.Filter.Search">Trước</a>
+                </li>
+                <li class="page-item @(requests.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(requests.Page + 1)"
+                       asp-route-pageSize="15"
+                       asp-route-status="@Model.Filter.Status"
+                       asp-route-priority="@Model.Filter.Priority"
+                       asp-route-category="@Model.Filter.Category"
+                       asp-route-search="@Model.Filter.Search">Sau</a>
+                </li>
+            </ul>
+        </div>
+    }
+</div>

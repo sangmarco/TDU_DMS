@@ -1,0 +1,163 @@
+@model RoomListViewModel
+@{
+    ViewData["Title"] = "Quản lý phòng";
+    var rooms = Model.Rooms;
+    string BadgeClass(RoomStatus status) => status switch
+    {
+        RoomStatus.Available => "bg-success",
+        RoomStatus.Occupied => "bg-info text-dark",
+        RoomStatus.Maintenance => "bg-warning text-dark",
+        _ => "bg-secondary"
+    };
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-0"><i class="bi bi-door-open"></i> Quản lý phòng</h1>
+        <span class="text-muted">Tổng cộng @rooms.TotalCount phòng</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="AreaIndex" class="btn btn-outline-secondary"><i class="bi bi-building"></i> Khu nhà</a>
+        <a asp-action="RoomTypeIndex" class="btn btn-outline-secondary"><i class="bi bi-tag"></i> Loại phòng</a>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Thêm phòng</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Khu nhà</label>
+                <select asp-for="Filter.AreaId" asp-items="new SelectList(Model.Areas, nameof(AreaDto.Id), nameof(AreaDto.Name))" class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Loại phòng</label>
+                <select asp-for="Filter.RoomTypeId" asp-items="new SelectList(Model.RoomTypes, nameof(RoomTypeDto.Id), nameof(RoomTypeDto.Name))" class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Trạng thái</label>
+                <select asp-for="Filter.Status" asp-items="Html.GetEnumSelectList<RoomStatus>()" class="form-select">
+                    <option value="">Tất cả</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Tìm kiếm</label>
+                <input asp-for="Filter.Search" class="form-control" placeholder="Số phòng, khu nhà..." />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Lọc</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Số phòng</th>
+                    <th>Khu nhà</th>
+                    <th>Loại phòng</th>
+                    <th>Tầng</th>
+                    <th>Sức chứa</th>
+                    <th>Trạng thái</th>
+                    <th>Giá/tháng</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (rooms.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">Không có phòng nào phù hợp</td>
+                    </tr>
+                }
+                @foreach (var room in rooms.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@room.RoomNumber</td>
+                        <td>@room.AreaName <span class="text-muted small">(@room.AreaCode)</span></td>
+                        <td>@room.RoomTypeName</td>
+                        <td>@room.Floor</td>
+                        <td>@room.CurrentOccupancy/@room.Capacity</td>
+                        <td><span class="badge @BadgeClass(room.Status)">@room.StatusName</span></td>
+                        <td>@(room.PricePerMonth.HasValue ? room.PricePerMonth.Value.ToString("N0") + " đ" : "Theo loại")</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                @{
+                                    var nextStatuses = RoomStatusTransitions.GetNextStatuses(room.Status);
+                                }
+                                @if (nextStatuses.Count > 0)
+                                {
+                                    <form asp-action="ChangeStatus" asp-route-id="@room.Id" method="post" class="d-inline-flex gap-1">
+                                        <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                            @foreach (var status in nextStatuses)
+                                            {
+                                                <option value="@((int)status)">@status.ToDisplayName()</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Chuyển trạng thái"><i class="bi bi-arrow-repeat"></i></button>
+                                    </form>
+                                }
+                                <a asp-action="Edit" asp-route-id="@room.Id" class="btn btn-sm btn-outline-secondary" title="Sửa"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@room.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xóa phòng @room.RoomNumber?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (rooms.TotalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <span class="text-muted small">
+                Trang @rooms.Page / @rooms.TotalPages — @rooms.TotalCount phòng
+            </span>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(rooms.HasPreviousPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(rooms.Page - 1)"
+                           asp-route-search="@Model.Filter.Search"
+                           asp-route-areaId="@Model.Filter.AreaId"
+                           asp-route-roomTypeId="@Model.Filter.RoomTypeId"
+                           asp-route-status="@Model.Filter.Status">Trước</a>
+                    </li>
+                    <li class="page-item @(rooms.HasNextPage ? "" : "disabled")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@(rooms.Page + 1)"
+                           asp-route-search="@Model.Filter.Search"
+                           asp-route-areaId="@Model.Filter.AreaId"
+                           asp-route-roomTypeId="@Model.Filter.RoomTypeId"
+                           asp-route-status="@Model.Filter.Status">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

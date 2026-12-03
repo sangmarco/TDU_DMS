@@ -1,0 +1,121 @@
+@model QLKTX.Data.DTOs.RoomTypeUpdateDto
+@{
+    ViewData["Title"] = "Chỉnh sửa loại phòng";
+    var roomType = ViewBag.RoomType as QLKTX.Data.DTOs.RoomTypeDto;
+    ViewData["Breadcrumb"] = new List<(string, string)> {
+        ("Admin", "/Admin"),
+        ("Loại phòng", "/Admin/RoomType"),
+        (roomType?.Name ?? "Chỉnh sửa", "")
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0"><i class="bi bi-pencil-square me-2"></i>Chỉnh sửa: @roomType?.Name (@roomType?.Code)</h1>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Cập nhật thông tin</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <!-- Read-only info -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Mã loại phòng</label>
+                            <input type="text" class="form-control bg-light" value="@roomType?.Code" readonly>
+                            <div class="form-text">Mã không thể thay đổi sau khi tạo</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Ngày tạo</label>
+                            <input type="text" class="form-control bg-light" value="@roomType?.CreatedAt.ToString("dd/MM/yyyy HH:mm")" readonly>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Name" class="form-label required">Tên loại phòng <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control @(!ViewData.ModelState.IsValidField("Name") ? "is-invalid" : "")"
+                               id="Name" name="Name" value="@Model.Name" maxlength="50" required>
+                        <div class="invalid-feedback">@Html.ValidationMessageFor(m => m.Name)</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="Capacity" class="form-label required">Sức chứa <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control @(!ViewData.ModelState.IsValidField("Capacity") ? "is-invalid" : "")"
+                                   id="Capacity" name="Capacity" value="@Model.Capacity" min="1" max="10" required>
+                            <div class="invalid-feedback">@Html.ValidationMessageFor(m => m.Capacity)</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="BasePrice" class="form-label required">Giá cơ bản/tháng <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="number" class="form-control @(!ViewData.ModelState.IsValidField("BasePrice") ? "is-invalid" : "")"
+                                       id="BasePrice" name="BasePrice" value="@Model.BasePrice" min="0" step="1000" required>
+                                <span class="input-group-text">VNĐ</span>
+                            </div>
+                            <div class="invalid-feedback">@Html.ValidationMessageFor(m => m.BasePrice)</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="SortOrder" class="form-label">Thứ tự hiển thị</label>
+                        <input type="number" class="form-control" id="SortOrder" name="SortOrder" value="@Model.SortOrder" min="0">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Description" class="form-label">Mô tả tiện nghi</label>
+                        <textarea class="form-control" id="Description" name="Description" rows="3" maxlength="500">@Model.Description</textarea>
+                    </div>
+
+                    <div class="mb-3 form-check form-switch">
+                        <input type="checkbox" class="form-check-input" id="IsActive" name="IsActive" @(Model.IsActive == true ? "checked" : "")>
+                        <label class="form-check-label" for="IsActive">Kích hoạt loại phòng này</label>
+                        @if (roomType?.RoomCount > 0)
+                        {
+                            <div class="form-text text-warning">
+                                <i class="bi bi-exclamation-triangle me-1"></i>Loại phòng này đang có @roomType.RoomCount phòng (@roomType.OccupiedCount đang ở).
+                                Vô hiệu hóa sẽ ẩn khỏi danh sách chọn nhưng không ảnh hưởng phòng hiện tại.
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-check-lg me-1"></i>Lưu thay đổi
+                        </button>
+                        <a href="@Url.Action("Details", new { id = roomType?.Id })" class="btn btn-outline-secondary flex-grow-1">
+                            <i class="bi bi-x-lg me-1"></i>Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Format price input
+        document.getElementById('BasePrice')?.addEventListener('blur', function() {
+            if (this.value) this.value = parseInt(this.value).toLocaleString('vi-VN');
+        });
+        document.getElementById('BasePrice')?.addEventListener('focus', function() {
+            this.value = this.value.replace(/,/g, '');
+        });
+    </script>
+}

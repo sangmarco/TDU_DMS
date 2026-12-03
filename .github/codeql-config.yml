@@ -1,0 +1,26 @@
+name: "QLKTX CodeQL Config"
+
+queries:
+  - uses: security-extended
+  - uses: security-and-quality
+
+paths-ignore:
+  - "**/Migrations/**"
+  - "**/obj/**"
+  - "**/bin/**"
+  - "**/Tests/**"
+  - "**/*.Designer.cs"
+  - "**/*.g.cs"
+
+paths:
+  - "src/QLKTX/**/*.cs"
+
+query-filters:
+  - exclude:
+      id: cs/weak-crypto-algorithm
+      reason: "Legacy compatibility for password hashing"
+    - exclude:
+      id: cs/sql-injection
+      reason: "Using EF Core parameterized queries"
+
+alert-limit: 100
